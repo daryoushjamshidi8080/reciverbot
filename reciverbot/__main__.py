@@ -1,11 +1,11 @@
 import glob
 from pathlib import Path
-from . import app
+from reciverbot import app, logger
 from reciverbot.utils import load_plugins
 import logging
 
 logging.basicConfig(format='[%(levelname) 5s/%(asctime)s] %(name)s: %(message)s',
-                    level=logging.WARNING)
+                    level=logging.INFO)
 
 
 path = "reciverbot/plugins/*.py"
@@ -16,8 +16,7 @@ for name in sorted(files):
         plugin_name = patt.stem
         load_plugins(plugin_name.replace(".py", ""))
 
-print("Successfully deployed!")
-print("Enjoy!")
+logger.info("Bot is starting...")
 
 
 

@@ -6,6 +6,11 @@ database.db
 
 # Pyrogram Session
 reciverbot.session
+reciverbot.session-journal
 
 # pycache
 reciverbot/__pycache__
+reciverbot/plugins/__pycache__
+
+# error logs
+error_logs.log
