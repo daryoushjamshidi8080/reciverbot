@@ -19,7 +19,6 @@ class Buttons:
         )
         return start_buttons
     
-
     #end task button 
     def end_task(self):
         end_task_btn = ReplyKeyboardMarkup(
