@@ -17,7 +17,7 @@ console_handler.setFormatter(console_formatter)
 # File Handler: Logs ERROR and CRITICAL to a file
 file_handler = logging.FileHandler("error_logs.log", mode="a", encoding="utf-8")
 file_handler.setLevel(logging.ERROR)
-file_formatter = logging.Formatter("[%(levelname) s/%(asctime)s] %(name)s: %(message)s")
+file_formatter = logging.Formatter("[%(levelname)s - %(asctime)s] %(name)s: %(message)s")
 file_handler.setFormatter(file_formatter)
 
 # Add handlers to the logger
@@ -42,6 +42,7 @@ cursor = conn.cursor()
 
 cursor.execute("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, session_string TEXT,range TEXT, phone_number TEXT, proxy INTEGER)")
 cursor.execute("CREATE TABLE IF NOT EXISTS proxies (id INTEGER PRIMARY KEY AUTOINCREMENT, proxy TEXT)")
+cursor.execute("CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER)")
 
 conn.commit()
 cursor.close()
