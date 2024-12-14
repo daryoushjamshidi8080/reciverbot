@@ -7,14 +7,15 @@ class StepFilter(filters.Filter):
         self.step = step
 
     async def __call__(self, client, message):
+        print(STEP)
         from_user = message.from_user.id
         if from_user not in STEP:
             STEP[from_user] = "start"
             return STEP[from_user] == self.step
-        return STEP == self.step
+        return STEP[from_user] == self.step
     
 class AdminFilter(filters.Filter):
     async def __call__(self, client, message):
         from_user = message.from_user.id
         admins = [OWNER] + get_admin_list()
-        return from_user in OWNER
+        return from_user in admins
