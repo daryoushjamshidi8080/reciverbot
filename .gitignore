@@ -1,0 +1,11 @@
+# Virtual Inviroment
+venv
+
+# Database
+database.db
+
+# Pyrogram Session
+reciverbot.session
+
+# pycache
+reciverbot/__pycache__
