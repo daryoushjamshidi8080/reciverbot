@@ -1,11 +1,20 @@
 from pyrogram.types import ReplyKeyboardMarkup
 
-start_buttons = ReplyKeyboardMarkup(
-    [
-        [
-            "Add Acount",
-            "Send Message"
-        ],
-    ],
-    resize_keyboard=True
-)
+
+
+class Buttons:
+    
+
+    #Basic bot start buttons
+    def start_button(self):
+        start_buttons = ReplyKeyboardMarkup(
+            [
+                [
+                    "Add Acount",
+                    "Send Message"
+                ],
+            ],
+            resize_keyboard=True
+        )
+        return start_buttons
+    
