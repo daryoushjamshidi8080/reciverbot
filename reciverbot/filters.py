@@ -26,3 +26,9 @@ class DataFilter(filters.Filter):
 
     async def __call__(self, client, callback_query):
         return callback_query.data == self.data
+
+
+class OwnerFilter(filters.Filter):
+    async def __call__(self, client, message):
+        from_user = from_user = message.from_user.id if message.from_user else None
+        return OWNER == from_user
