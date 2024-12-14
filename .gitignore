@@ -1,6 +1,9 @@
 # Virtual Inviroment
 venv
 
+#config file
+.env
+
 # Database
 database.db
 
