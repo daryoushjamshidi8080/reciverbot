@@ -9,7 +9,7 @@ class StepFilter(filters.Filter):
     async def __call__(self, client, message):
         from_user = message.from_user.id
         if from_user not in STEP:
-            STEP[from_user] = "home"
+            STEP[from_user] = "start"
             return STEP[from_user] == self.step
         return STEP[from_user] == self.step
     
