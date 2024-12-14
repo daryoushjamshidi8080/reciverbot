@@ -11,7 +11,8 @@ class Buttons:
             [
                 [
                     "Add Acount",
-                    "Send Message"
+                    "Send Message",
+                    "Add Admin"
                 ],
             ],
             resize_keyboard=True
