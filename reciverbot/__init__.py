@@ -12,7 +12,7 @@ logger.setLevel(logging.DEBUG)
 # Console Handler: Logs INFO to console
 console_handler = logging.StreamHandler(sys.stdout)
 console_handler.setLevel(logging.INFO)
-console_formatter = logging.Formatter("[%(levelname) s/%(asctime)s] %(name)s: %(message)s")
+console_formatter = logging.Formatter("[%(levelname)s - %(asctime)s] %(name)s: %(message)s")
 console_handler.setFormatter(console_formatter)
 
 # File Handler: Logs ERROR and CRITICAL to a file
