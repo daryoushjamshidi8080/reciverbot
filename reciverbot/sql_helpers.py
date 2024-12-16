@@ -1,4 +1,4 @@
-from reciverbot import conn
+from reciverbot import conn, logger
 import sqlite3
 
 
@@ -21,12 +21,25 @@ def insert_admin(user_id):
     try:
         cur.execute(sql, values)
         conn.commit()
-        print("User ID inserted successfully!")
     except sqlite3.IntegrityError:
-        print("This user_id already exists in the database!")
+        logger.error("This user ID already exists in the database!")
     except Exception as e:
-        print(f"An error occurred: {e}")
+        logger.error(f"An error occurred: {e}")
     finally:
         cur.close()
 
 
+def insert_account(country_code : str, phone_number : str, session_string : str, proxy_id : int):
+    sql = 'INSERT INTO accounts (range, phone_number, session_string, proxy) VALUES (?, ?, ?, ?)'
+    values = (country_code, phone_number, session_string, proxy_id)
+    cur = conn.cursor()
+
+    try:
+        cur.execute(sql, values)
+        conn.commit()
+    except sqlite3.IntegrityError:  
+        logger.error("This account already exists in the database!")
+    except Exception as e:
+        logger.error(f"An error occurred: {e}")
+    finally:
+        cur.close()

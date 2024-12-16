@@ -9,8 +9,10 @@ class StepFilter(filters.Filter):
     async def __call__(self, client, message):
         from_user = message.from_user.id
         if from_user not in STEP:
-            STEP[from_user] = "home"
+            STEP[from_user] = "Home"
             return STEP[from_user] == self.step
+        if type(STEP[from_user]) == tuple:
+            return STEP[from_user][0] == self.step
         return STEP[from_user] == self.step
     
 class AdminFilter(filters.Filter):
@@ -30,5 +32,5 @@ class DataFilter(filters.Filter):
 
 class OwnerFilter(filters.Filter):
     async def __call__(self, client, message):
-        from_user = from_user = message.from_user.id if message.from_user else None
+        from_user = message.from_user.id if message.from_user else None
         return OWNER == from_user

@@ -4,8 +4,8 @@ from reciverbot import app, logger
 from reciverbot.utils import load_plugins
 import logging
 
-logging.basicConfig(format='[%(levelname) 5s/%(asctime)s] %(name)s: %(message)s',
-                    level=logging.INFO)
+# logging.basicConfig(format='[%(levelname) 5s/%(asctime)s] %(name)s: %(message)s',
+#                     level=logging.INFO)
 
 
 path = "reciverbot/plugins/*.py"

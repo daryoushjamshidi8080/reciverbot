@@ -19,4 +19,4 @@ admin_filter = AdminFilter()
 async def start(client: Client, message: Message):
     from_user = message.from_user.id
     await message.reply("Hello!", reply_markup=buttons.start_button())
-    STEP[from_user] = "home"
+    STEP[from_user] = "Home"

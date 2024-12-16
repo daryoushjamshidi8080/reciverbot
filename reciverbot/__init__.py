@@ -7,7 +7,7 @@ import sys
 
 # Create logger
 logger = logging.getLogger("reciverbot")
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 # Console Handler: Logs INFO to console
 console_handler = logging.StreamHandler(sys.stdout)
@@ -32,6 +32,7 @@ API_ID = config('API_ID', default=None, cast=int)
 API_HASH = config('API_HASH', default=None)
 BOT_TOKEN = config('BOT_TOKEN', default=None)
 OWNER = config('OWNER', default=None, cast=int)
+BOT_USERNAME = config('BOT_USERNAME', default=None)
 STEP = {}
 
 # start bot session
