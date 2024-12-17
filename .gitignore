@@ -2,7 +2,7 @@
 venv
 
 #config file
-.env
+reciverbot/.env
 
 # Database
 database.db
@@ -17,3 +17,6 @@ reciverbot/plugins/__pycache__
 
 # error logs
 error_logs.log
+
+# vs code
+.vscode
