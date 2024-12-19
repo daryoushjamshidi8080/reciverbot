@@ -6,7 +6,7 @@ from reciverbot.filters import StepFilter, AdminFilter, DataFilter
 from pyrogram.errors import AuthKeyUnregistered, PasswordHashInvalid, ApiIdInvalid, PhoneNumberBanned, PhoneNumberFlood, PhoneNumberInvalid, SessionPasswordNeeded, PhoneCodeExpired, PhoneCodeInvalid
 from reciverbot.buttons import Buttons
 import phonenumbers
-from reciverbot.sql_helpers import insert_account
+from reciverbot.sql_helpers import insert_account, proxy_count, get_proxy, delete_proxy
 import os
 import random
 import asyncio
@@ -66,7 +66,7 @@ async def login_session(app: Client, message: Message):
     except AuthKeyUnregistered:
         await app.send_message(from_user, "Invalid session")
     except Exception as e:
-        logger.error(f"An error occurred: {e}")
+        logger.error(f"An error occurred login session: {e}")
 
     return
 
@@ -88,41 +88,93 @@ async def login_phone(app: Client, message: Message):
             return
         api_id, api_hash = random.choice(api_id_hash).split(":")
 
+    proxy_count_varible = proxy_count()
+    if proxy_count_varible == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy_count_varible")
+        return
+
+    if proxy_count_varible == 0:
+        await app.send_message(from_user, "No proxies available", buttons.start_button())
+        return
+    
+    proxy = get_proxy()
+
+    if proxy == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy")
+        return
+    
+    proxy_id = proxy[0]
+    proxy = proxy[1]
+
+    if "device.txt" not in os.listdir():
+        device_model = "pixel 5"
+    else :
+        with open("device.txt", "r") as f:
+            device_models = f.read().split("\n")
+        device_model = random.choice(device_models) if len(device_models) > 0 else "Pixel 5"
+
+    app_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
+    system_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
+
     try:
+        print(1)
         client = Client(
             f":memory:{phone_number}",
             api_id=api_id,
             api_hash=api_hash,
-            in_memory=True
+            in_memory=True,
+            proxy=proxy,
+            device_model=device_model,
+            app_version=app_version,
+            system_version=system_version
         )
-
+        print(2)
         await asyncio.wait_for(client.connect(), 12)
+        print(3)
         sent_code_info = await client.send_code(phone_number)
+        print(4)
         await app.send_message(from_user, "Send login code", reply_markup=buttons.end_task())
+        print(5)
 
-        STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number)
+        STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number, proxy_id)
+
+    except asyncio.TimeoutError:
+        print(6)
+        del_proxy = delete_proxy(proxy_id)
+        if del_proxy == "error":
+            await app.send_message(from_user, "An error occurred check error log file")
+            logger.error(f"An error occurred: del_proxy")
+            return
+        await login_phone(app, message)
     
     except ApiIdInvalid:
+        print(7)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: ApiIdInvalid, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except PhoneNumberBanned:
+        print(8)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: PhoneNumberBanned, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except PhoneNumberFlood:
+        print(9)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: PhoneNumberFlood, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except PhoneNumberInvalid:
+        print(10)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: PhoneNumberInvalid, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except Exception as e:
+        print(11)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: {e}, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
@@ -136,6 +188,7 @@ async def login_code(app: Client, message: Message):
     phone_code_hash = STEP[from_user][1]
     client = STEP[from_user][2]
     phone_number = STEP[from_user][3]
+    proxy_id = STEP[from_user][4]
     code = message.text
 
     STEP[from_user] = "Home"
@@ -149,12 +202,12 @@ async def login_code(app: Client, message: Message):
         await  asyncio.gather(task)
 
         country_code = phonenumbers.parse(phone_number if phone_number.startswith("+") else f"+{phone_number}").country_code
-        insert_account(country_code, phone_number, session_string, 0)
+        insert_account(country_code, phone_number, session_string, proxy_id)
         await message.reply("Account added successfully")
         
     except SessionPasswordNeeded:
             await app.send_message(from_user, "Send account password", reply_markup=buttons.end_task())
-            STEP[from_user] = ("login_password", client, phone_number)
+            STEP[from_user] = ("login_password", client, phone_number, proxy_id)
 
     except PhoneCodeInvalid:
             await app.send_message(from_user, "Invalid code send correct code", reply_markup=buttons.end_task())
@@ -172,6 +225,7 @@ async def login_password(app: Client, message: Message):
     client : Client = STEP[from_user][1]
     phone_number = STEP[from_user][2]
     password = message.text
+    proxy_id = STEP[from_user][3]
 
     STEP[from_user] = "Home"
 
@@ -183,7 +237,7 @@ async def login_password(app: Client, message: Message):
         await  asyncio.gather(task)
 
         country_code = phonenumbers.parse(phone_number if phone_number.startswith("+") else f"+{phone_number}").country_code
-        insert_account(country_code, phone_number, session_string, 0)
+        insert_account(country_code, phone_number, session_string, proxy_id)
         await message.reply("Account added successfully")
         await client.disconnect()
 
@@ -256,6 +310,8 @@ async def get_username(startword=None):
 
 # change profile photo with client
 async def change_profile_photo(client : Client):
+    if "photos" not in os.listdir():
+        os.mkdir("photos")
     if len(os.listdir('photos')) > 0:
         photo = random.choice(os.listdir('photos'))
         try:

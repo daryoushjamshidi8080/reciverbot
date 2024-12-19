@@ -24,7 +24,8 @@ def insert_admin(user_id):
     except sqlite3.IntegrityError:
         logger.error("This user ID already exists in the database!")
     except Exception as e:
-        logger.error(f"An error occurred: {e}")
+        logger.error(f"An error occurred insert admin: {e}")
+        return "error"
     finally:
         cur.close()
 
@@ -40,6 +41,89 @@ def insert_account(country_code : str, phone_number : str, session_string : str,
     except sqlite3.IntegrityError:  
         logger.error("This account already exists in the database!")
     except Exception as e:
-        logger.error(f"An error occurred: {e}")
+        logger.error(f"An error occurred insert account: {e}")
+        return "error"
+    finally:
+        cur.close()
+
+def proxy_count():
+    sql = 'SELECT COUNT(*) FROM proxies'
+    cur = conn.cursor()
+
+    try:
+        result = cur.execute(sql).fetchone()
+        return result[0]
+    except Exception as e:
+        logger.error(f"An error occurred proxy count: {e}")
+        return "error"
+    finally:
+        cur.close()
+
+        
+def get_proxy():
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT proxies.id, proxies.proxy FROM proxies LEFT JOIN accounts ON proxies.id = accounts.proxy GROUP BY proxies.id ORDER BY COUNT(accounts.id) ASC LIMIT 1').fetchone()
+        proxy = {
+            "scheme": "socks5",
+            "hostname": result[1].split(":")[0],
+            "port": int(result[1].split(":")[1]),
+            "username": result[1].split(":")[2],
+            "password": result[1].split(":")[3],
+        }
+        proxy_id = result[0]
+
+        return (proxy_id, proxy)
+    except Exception as e:
+        logger.error(f"An error occurred get proxy: {e}")
+        return "error"
+    finally:
+        cur.close()
+
+
+def delete_proxy(proxy_id):
+    cur = conn.cursor()
+    try:
+        cur.execute('DELETE FROM proxies WHERE id = ?', (proxy_id, ))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"An error occurred delete proxy: {e}")
+        return "error"
+    finally:
+        cur.close()    
+
+def select_proxy(proxy_id):
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (proxy_id, )).fetchone()
+        return result[0]
+    except Exception as e:
+        logger.error(f"An error occurred select proxy: {e}")
+    finally:
+        cur.close()
+
+def set_proxy(just_proxy_id=False):
+    cur = conn.cursor()
+    if just_proxy_id:
+        sql = 'SELECT proxies.id FROM proxies LEFT JOIN accounts ON proxies.id = accounts.proxy GROUP BY proxies.id ORDER BY COUNT(accounts.id) ASC LIMIT 1'
+        result = cur.execute(sql).fetchone()
+        cur.close()
+        return result
+    sql = 'SELECT proxies.id, proxies.proxy FROM proxies LEFT JOIN accounts ON proxies.id = accounts.proxy GROUP BY proxies.id ORDER BY COUNT(accounts.id) ASC LIMIT 1'
+    result = cur.execute(sql).fetchone()
+    cur.close()
+    return result
+
+def update_account_proxy(proxy_id, session_string):
+    sql = 'UPDATE accounts SET proxy = ? WHERE session_string = ?'
+    values = (proxy_id, session_string)
+    cur = conn.cursor()
+
+    try:
+        cur.execute(sql, values)
+        conn.commit()
+    except Exception as e:
+        logger.error(f"An error occurred update account proxy: {e}")
     finally:
         cur.close()
