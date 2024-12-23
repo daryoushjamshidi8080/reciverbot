@@ -138,26 +138,35 @@ async def report_delay(client : Client, message : Message):
     accounts = get_accounts()
     account_count = len(accounts)
     await message.reply(f"reporting {account_count} accounts")
+    success_report_count = 0
+    unsuccess_report_count = 0
 
-    for i, msg in enumerate(messages):
-        account = accounts[i]
-        proxy_id = account[1]
-        proxy = get_account_proxy(proxy_id)
-        session_string = account[0]
+    for msg  in messages:
+        for account in accounts:
+            proxy_id = account[1]
+            proxy = get_account_proxy(proxy_id)
+            session_string = account[0]
 
-        c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
-        async with c:
-                r = await c.invoke(
-                            Report(
-                                peer= await c.resolve_peer(channel_id),
-                                id=[int(message_id)],
-                                option=reason,
-                                message=msg
-                            )
-                            )
-                print(r)
+            try:
+                c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
+                async with c:
+                        r = await c.invoke(
+                                    Report(
+                                        peer= await c.resolve_peer(channel_id),
+                                        id=[int(message_id)],
+                                        option=reason,
+                                        message=msg
+                                    )
+                                    )
+                        print(r)
+                await client.send_message(from_user, f"report {success_report_count} secssesfully2\nunsuccess report {unsuccess_report_count}")
+                success_report_count += 1
+            except Exception as e:
+                unsuccess_report_count += 1
+                print(e)
 
-        await asyncio.sleep(random.randint(1, int(text)))
+
+            await asyncio.sleep(int(text))
 
     await message.reply("report secssesfully")
     return
