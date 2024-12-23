@@ -46,12 +46,33 @@ async def login_session(app: Client, message: Message):
 
     from_user = message.from_user.id
     text = message.text
+
+    proxy_count_varible = proxy_count()
+    if proxy_count_varible == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy_count_varible")
+        return
+
+    if proxy_count_varible == 0:
+        await app.send_message(from_user, "No proxies available", buttons.start_button())
+        return
+    
+    proxy = get_proxy()
+
+    if proxy == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy")
+        return
+    
+    proxy_id = proxy[0]
+    proxy = proxy[1]
     
     try:
         client = Client(
             "session",
             session_string=message.text,
-            in_memory=True
+            in_memory=True,
+            proxy=proxy
         )
         async with client:
             info = await client.get_me()
@@ -59,7 +80,7 @@ async def login_session(app: Client, message: Message):
             await client.send_message("Majidem0on", "Hello")
         country_code = phonenumbers.parse(f"+{phone_number}").country_code
 
-        insert_account(country_code, phone_number, message.text, 0)
+        insert_account(country_code, phone_number, message.text, proxy_id)
 
         await message.reply("Login success", reply_markup=buttons.end_task())
             
@@ -119,7 +140,6 @@ async def login_phone(app: Client, message: Message):
     system_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
 
     try:
-        print(1)
         client = Client(
             f":memory:{phone_number}",
             api_id=api_id,
@@ -130,18 +150,13 @@ async def login_phone(app: Client, message: Message):
             app_version=app_version,
             system_version=system_version
         )
-        print(2)
         await asyncio.wait_for(client.connect(), 12)
-        print(3)
         sent_code_info = await client.send_code(phone_number)
-        print(4)
         await app.send_message(from_user, "Send login code", reply_markup=buttons.end_task())
-        print(5)
 
         STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number, proxy_id)
 
     except asyncio.TimeoutError:
-        print(6)
         del_proxy = delete_proxy(proxy_id)
         if del_proxy == "error":
             await app.send_message(from_user, "An error occurred check error log file")
@@ -150,31 +165,26 @@ async def login_phone(app: Client, message: Message):
         await login_phone(app, message)
     
     except ApiIdInvalid:
-        print(7)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: ApiIdInvalid, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except PhoneNumberBanned:
-        print(8)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: PhoneNumberBanned, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except PhoneNumberFlood:
-        print(9)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: PhoneNumberFlood, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except PhoneNumberInvalid:
-        print(10)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: PhoneNumberInvalid, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return
 
     except Exception as e:
-        print(11)
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: {e}, phone number: {phone_number}, api_id: {api_id}, api_hash: {api_hash}")
         return

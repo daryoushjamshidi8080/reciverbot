@@ -127,3 +127,35 @@ def update_account_proxy(proxy_id, session_string):
         logger.error(f"An error occurred update account proxy: {e}")
     finally:
         cur.close()
+
+
+def get_accounts() -> list[dict[str, str]]:
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT session_string, proxy FROM accounts').fetchall()
+        account_list = []
+        for account in result:
+            account_list.append({"session_string": account[0], "proxy": account[1]})
+        return result
+    except Exception as e:
+        logger.error(f"An error occurred get accounts: {e}")
+    finally:
+        cur.close()
+
+def get_account_proxy(proxy_id):
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (proxy_id, )).fetchone()
+        print(result)
+        proxy = {
+            "scheme": "socks5",
+            "hostname": result[0].split(":")[0],
+            "port": int(result[0].split(":")[1]),
+            "username": result[0].split(":")[2],
+            "password": result[0].split(":")[3],
+        }
+        return proxy
+    except Exception as e:
+        logger.error(f"An error occurred get account proxy: {e}")
+    finally:
+        cur.close()

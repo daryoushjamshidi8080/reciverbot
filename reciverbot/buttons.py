@@ -14,6 +14,9 @@ class Buttons:
                     "Send Message",
                     "Add Admin"
                 ],
+                [
+                    "Report"
+                ]
             ],
             resize_keyboard=True
         )
