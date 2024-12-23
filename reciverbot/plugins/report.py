@@ -17,7 +17,7 @@ report_button = ReportButton()
 channel_id =  None
 message_id = None
 
-@app.on_message(filters=filters.regex("Report") & filters.private & OwnerFilter())
+@app.on_message(filters=filters.regex("Step Report") & filters.private & OwnerFilter())
 async def report(client : Client, message : Message):
     # global channel_id, message_id
     from_user = message.from_user.id
@@ -84,8 +84,12 @@ async def report_reason(client : Client, callback_query : CallbackQuery):
 async def report_messages(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
-    message_link = STEP[from_user][1]
-    reason = STEP[from_user][2]
+    # message_link = STEP[from_user][1]
+    
+    message_id= STEP[from_user][1]
+    channel_id= STEP[from_user][2]
+    reason = STEP[from_user][3]
+
     messages : list = STEP[from_user][3]
 
     if message.text == "/done":
@@ -93,12 +97,12 @@ async def report_messages(client : Client, message : Message):
             await message.reply("not added any message yet")
             return
         await message.reply("messages added secssesfully\nnow send delay :")
-        STEP[from_user] = ("report_messages", message_link, reason, messages)
+        STEP[from_user] = ("report_messages", message_id, channel_id, reason, messages)
         return
 
     messages.append(text)
     await message.reply(f"message added\nreport_count={len(messages)}")
-    STEP[from_user] = ("report_reason", message_link, reason, messages)
+    STEP[from_user] = ("report_reason", message_id, channel_id, reason, messages)
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_messages"))
@@ -135,7 +139,7 @@ async def report_delay(client : Client, message : Message):
                             Report(
                                 peer=c.resolve_peer(channel_id),
                                 id=[message_id],
-                                option=b'1',
+                                option=b'',
                                 messages=msg
                             )
                             )

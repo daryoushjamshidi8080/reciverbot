@@ -9,7 +9,8 @@ class Buttons:
         start_buttons = ReplyKeyboardMarkup(
             [
                 [
-                    "Report"
+                    "Step Report",
+                    "Multi Report"
                 ],
 
                 [
