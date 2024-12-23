@@ -75,9 +75,10 @@ async def report_delay(client : Client, message : Message):
         await message.reply("send number")
         return
 
-    message_link.replace("https://t.me/", "")
+    message_link = message_link.replace("https://t.me/", "")
     channel_id = message_link.split("/")[0]
     message_id = message_link.split("/")[1]
+    print(channel_id, message_id)
 
     STEP[from_user] = "Home"
 
@@ -87,27 +88,22 @@ async def report_delay(client : Client, message : Message):
 
     for i, msg in enumerate(messages):
         account = accounts[i]
-        proxy_id = account[0]
+        proxy_id = account[1]
         proxy = get_account_proxy(proxy_id)
-        session_string = account[1]
-        return
+        session_string = account[0]
 
         c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
         async with c:
-            try:
-                await c.send_message("Majidem0on", "hello")
                 r = await c.invoke(
                             Report(
-                                peer=c.resolve_peer(channel_id),
-                                id=[message_id],
-                                option=b'1',
-                                messages=msg
+                                peer= await c.resolve_peer(channel_id),
+                                id=[int(message_id)],
+                                option=b'',
+                                message=msg
                             )
                             )
                 print(r)
-            except Exception as e:
-                print(e),
-                continue
+
         await asyncio.sleep(random.randint(1, int(text)))
 
     await message.reply("report secssesfully")
