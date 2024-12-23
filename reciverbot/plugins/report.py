@@ -1,5 +1,5 @@
 from reciverbot import app, STEP
-from reciverbot.buttons import Buttons
+from reciverbot.buttons import Buttons, ReportButton
 from pyrogram import Client, filters
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from reciverbot.filters import OwnerFilter, StepFilter
@@ -11,13 +11,18 @@ import asyncio
 
 #Object buttons 
 buttons = Buttons()
+#Object report button
+report_button = ReportButton()
 
+channel_id =  None
+message_id = None
 
 @app.on_message(filters=filters.regex("Report") & filters.private & OwnerFilter())
 async def report(client : Client, message : Message):
+    # global channel_id, message_id
     from_user = message.from_user.id
 
-    await client.send_message(from_user, "send message link: ", reply_markup=buttons.end_task())
+    await client.send_message(from_user, "send message link or forward message: ", reply_markup=buttons.end_task())
     STEP[from_user] = 'Report'
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("Report"))
@@ -25,47 +30,73 @@ async def report_link(client : Client, message : Message):
     from_user = message.from_user.id
     message_text = message.text
 
-    print(message)
     if message.forward_from_chat:
-        channel_username = message.id
+        channel_username = message.forward_from_chat.username
         message_id = message.forward_from_message_id
-    if message.entities:
+        await client.send_message(from_user, "select report reason", reply_markup=report_button.report_list_buttons())
+
+    elif message.entities:
         message_text = message_text.replace("https://t.me/", "")
         channel_username = message_text.split("/")[0]
         message_id = message_text.split("/")[1]
+        await client.send_message(from_user, "select report reason", reply_markup=report_button.report_list_buttons())
+
+
     
     else:
         await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
+        return
 
+    chat =await app.get_chat(channel_username)
+    channel_id = chat.id
+    channel_id = channel_username
+    
+    STEP[from_user] = ("report", message_id, channel_id)
 
-
-    buttons = InlineKeyboardMarkup(
-        [
-            [InlineKeyboardButton("reason1", callback_data="reason-1"),
-            InlineKeyboardButton("reason2", callback_data="reason-2")]
-        ]
-    )
-
-    await client.send_message(from_user, "select report reason", reply_markup=buttons)
-    STEP[from_user] = ("report", channel_username, message_id)
     return
 
 @app.on_callback_query(filters=filters.regex("reason") & OwnerFilter())
 async def report_reason(client : Client, callback_query : CallbackQuery):
     from_user = callback_query.from_user.id
-    channel_username, message_id = STEP[from_user][1], STEP[from_user][2]
+
     reason = callback_query.data.split("-")[1]
+    message_id = STEP[from_user][1]
+    channel_id = STEP[from_user][2]
+
+    if reason == '4':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.Illegal_goods_button())
+        return
+    elif reason == '5':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.Illegal_adult_content_button())
+        return
+    elif reason == '6':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.personal_data_button())
+        return
+    elif reason == '8':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.Scam_or_spam_button())
+        return
+    elif reason == '0':
+        await callback_query.message.edit_text("select report reason", reply_markup=report_button.report_list_buttons())
+        return
+    
+    reason = f"{reason}:c"
+    reason = reason.encode('utf-8')
 
     await callback_query.message.delete()
     await client.send_message(from_user, "send report messages than click /done")
-    STEP[from_user] = ("report_reason", channel_username, message_id, reason, [])
+
+    STEP[from_user] = ("report_reason", message_id, channel_id,reason, [])
+
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_reason"))
 async def report_messages(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
-    channel_username, message_id = STEP[from_user][1], STEP[from_user][2]
+
+    message_id = STEP[from_user][1]
+    channel_id = STEP[from_user][2]
+
     reason = STEP[from_user][3]
     messages : list = STEP[from_user][4]
 
@@ -74,19 +105,26 @@ async def report_messages(client : Client, message : Message):
             await message.reply("not added any message yet")
             return
         await message.reply("messages added secssesfully\nnow send delay :")
-        STEP[from_user] = ("report_messages", channel_username, message_id, reason, messages)
+
+        STEP[from_user] = ("report_messages", message_id, channel_id, reason, messages)
+
         return
 
     messages.append(text)
     await message.reply(f"message added\nreport_count={len(messages)}")
-    STEP[from_user] = ("report_reason", channel_username, message_id, reason, messages)
+
+    STEP[from_user] = ("report_reason", message_id, channel_id, reason, messages)
+
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_messages"))
 async def report_delay(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
-    channel_username, message_id = STEP[from_user][1], STEP[from_user][2]
+
+    message_id = STEP[from_user][1]
+    channel_id = STEP[from_user][2]
+
     reason = STEP[from_user][3]
     messages : list = STEP[from_user][4]
 
@@ -111,10 +149,10 @@ async def report_delay(client : Client, message : Message):
         async with c:
                 r = await c.invoke(
                             Report(
-                                peer=c.resolve_peer(channel_id),
-                                id=[message_id],
-                                option=b'1',
-                                messages=msg
+                                peer= await c.resolve_peer(channel_id),
+                                id=[int(message_id)],
+                                option=reason,
+                                message=msg
                             )
                             )
                 print(r)

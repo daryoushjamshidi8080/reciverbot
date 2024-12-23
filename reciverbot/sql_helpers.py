@@ -145,7 +145,9 @@ def get_accounts() -> list[dict[str, str]]:
 def get_account_proxy(proxy_id):
     cur = conn.cursor()
     try:
-        result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (int(proxy_id), )).fetchone()
+
+        result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (proxy_id, )).fetchone()
+
         proxy = {
             "scheme": "socks5",
             "hostname": result[0].split(":")[0],
