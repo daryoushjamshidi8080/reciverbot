@@ -10,6 +10,10 @@ class Buttons:
         start_buttons = ReplyKeyboardMarkup(
             [
                 [
+                    "Report"
+                ],
+
+                [
                     "Add Acount",
                     "Send Message",
                     "Add Admin"
