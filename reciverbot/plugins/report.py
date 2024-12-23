@@ -41,6 +41,8 @@ async def report_link(client : Client, message : Message):
         message_id = message_text.split("/")[1]
         await client.send_message(from_user, "select report reason", reply_markup=report_button.report_list_buttons())
 
+
+    
     else:
         await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
         return
@@ -50,11 +52,13 @@ async def report_link(client : Client, message : Message):
     channel_id = channel_username
     
     STEP[from_user] = ("report", message_id, channel_id)
+
     return
 
 @app.on_callback_query(filters=filters.regex("reason") & OwnerFilter())
 async def report_reason(client : Client, callback_query : CallbackQuery):
     from_user = callback_query.from_user.id
+
     reason = callback_query.data.split("-")[1]
     message_id = STEP[from_user][1]
     channel_id = STEP[from_user][2]
@@ -80,15 +84,19 @@ async def report_reason(client : Client, callback_query : CallbackQuery):
 
     await callback_query.message.delete()
     await client.send_message(from_user, "send report messages than click /done")
+
     STEP[from_user] = ("report_reason", message_id, channel_id,reason, [])
+
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_reason"))
 async def report_messages(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
+
     message_id = STEP[from_user][1]
     channel_id = STEP[from_user][2]
+
     reason = STEP[from_user][3]
     messages : list = STEP[from_user][4]
 
@@ -97,20 +105,26 @@ async def report_messages(client : Client, message : Message):
             await message.reply("not added any message yet")
             return
         await message.reply("messages added secssesfully\nnow send delay :")
+
         STEP[from_user] = ("report_messages", message_id, channel_id, reason, messages)
+
         return
 
     messages.append(text)
     await message.reply(f"message added\nreport_count={len(messages)}")
+
     STEP[from_user] = ("report_reason", message_id, channel_id, reason, messages)
+
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_messages"))
 async def report_delay(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
+
     message_id = STEP[from_user][1]
     channel_id = STEP[from_user][2]
+
     reason = STEP[from_user][3]
     messages : list = STEP[from_user][4]
 
@@ -118,7 +132,7 @@ async def report_delay(client : Client, message : Message):
         await message.reply("send number")
         return
 
-    
+
     STEP[from_user] = "Home"
 
     accounts = get_accounts()
@@ -135,13 +149,16 @@ async def report_delay(client : Client, message : Message):
         async with c:
                 r = await c.invoke(
                             Report(
+
                                 peer= await c.resolve_peer(channel_id),
                                 id=[int(message_id)],
                                 option=reason,
+
                                 message=msg
                             )
                             )
                 print(r)
+
         await asyncio.sleep(random.randint(1, int(text)))
 
     await message.reply("report secssesfully")
