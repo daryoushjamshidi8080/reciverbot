@@ -1,4 +1,5 @@
 from reciverbot import app, STEP
+from reciverbot.buttons import Buttons
 from pyrogram import Client, filters
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from reciverbot.filters import OwnerFilter, StepFilter
@@ -7,18 +8,35 @@ import random
 from pyrogram.raw.functions.messages import Report
 import asyncio
 
+
+#Object buttons 
+buttons = Buttons()
+
+
 @app.on_message(filters=filters.regex("Report") & filters.private & OwnerFilter())
 async def report(client : Client, message : Message):
     from_user = message.from_user.id
 
-    await client.send_message(from_user, "send message link: ")
-    STEP[from_user] = "report"
-    return
+    await client.send_message(from_user, "send message link: ", reply_markup=buttons.end_task())
+    STEP[from_user] = 'Report'
 
-@app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report"))
+@app.on_message(filters=filters.private & OwnerFilter() & StepFilter("Report"))
 async def report_link(client : Client, message : Message):
     from_user = message.from_user.id
-    message_link = message.text
+    message_text = message.text
+
+    
+    if message.entities:
+        message_text = message_text.replace("https://t.me/", "")
+        channel_username = message_text.split("/")[0]
+        message_id = message_text.split("/")[1]
+    if message.forward_from_chat:
+        channel_username = message.forward_from_chat.username
+        message_id = message.forward_from_message_id
+    else:
+        await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
+
+
 
     buttons = InlineKeyboardMarkup(
         [
@@ -28,7 +46,7 @@ async def report_link(client : Client, message : Message):
     )
 
     await client.send_message(from_user, "select report reason", reply_markup=buttons)
-    STEP[from_user] = ("report", message_link)
+    # STEP[from_user] = ("report", message_link)
     return
 
 @app.on_callback_query(filters=filters.regex("reason") & OwnerFilter())
@@ -75,10 +93,7 @@ async def report_delay(client : Client, message : Message):
         await message.reply("send number")
         return
 
-    message_link.replace("https://t.me/", "")
-    channel_id = message_link.split("/")[0]
-    message_id = message_link.split("/")[1]
-
+    
     STEP[from_user] = "Home"
 
     accounts = get_accounts()
