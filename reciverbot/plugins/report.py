@@ -25,14 +25,15 @@ async def report_link(client : Client, message : Message):
     from_user = message.from_user.id
     message_text = message.text
 
-    
+    print(message)
+    if message.forward_from_chat:
+        channel_username = message.id
+        message_id = message.forward_from_message_id
     if message.entities:
         message_text = message_text.replace("https://t.me/", "")
         channel_username = message_text.split("/")[0]
         message_id = message_text.split("/")[1]
-    if message.forward_from_chat:
-        channel_username = message.forward_from_chat.username
-        message_id = message.forward_from_message_id
+    
     else:
         await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
 
@@ -46,58 +47,52 @@ async def report_link(client : Client, message : Message):
     )
 
     await client.send_message(from_user, "select report reason", reply_markup=buttons)
-    # STEP[from_user] = ("report", message_link)
+    STEP[from_user] = ("report", channel_username, message_id)
     return
 
 @app.on_callback_query(filters=filters.regex("reason") & OwnerFilter())
 async def report_reason(client : Client, callback_query : CallbackQuery):
     from_user = callback_query.from_user.id
-    message_link = STEP[from_user][1]
+    channel_username, message_id = STEP[from_user][1], STEP[from_user][2]
     reason = callback_query.data.split("-")[1]
 
     await callback_query.message.delete()
     await client.send_message(from_user, "send report messages than click /done")
-    STEP[from_user] = ("report_reason", message_link, reason, [])
+    STEP[from_user] = ("report_reason", channel_username, message_id, reason, [])
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_reason"))
 async def report_messages(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
-    message_link = STEP[from_user][1]
-    reason = STEP[from_user][2]
-    messages : list = STEP[from_user][3]
+    channel_username, message_id = STEP[from_user][1], STEP[from_user][2]
+    reason = STEP[from_user][3]
+    messages : list = STEP[from_user][4]
 
     if message.text == "/done":
         if len(messages) == 0:
             await message.reply("not added any message yet")
             return
         await message.reply("messages added secssesfully\nnow send delay :")
-        STEP[from_user] = ("report_messages", message_link, reason, messages)
+        STEP[from_user] = ("report_messages", channel_username, message_id, reason, messages)
         return
 
     messages.append(text)
     await message.reply(f"message added\nreport_count={len(messages)}")
-    STEP[from_user] = ("report_reason", message_link, reason, messages)
+    STEP[from_user] = ("report_reason", channel_username, message_id, reason, messages)
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_messages"))
 async def report_delay(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
-    message_link = STEP[from_user][1]
-    reason = STEP[from_user][2]
-    messages : list = STEP[from_user][3]
+    channel_username, message_id = STEP[from_user][1], STEP[from_user][2]
+    reason = STEP[from_user][3]
+    messages : list = STEP[from_user][4]
 
     if not text.isdigit():
         await message.reply("send number")
         return
-
-
-    message_link = message_link.replace("https://t.me/", "")
-    channel_id = message_link.split("/")[0]
-    message_id = message_link.split("/")[1]
-    print(channel_id, message_id)
 
 
     STEP[from_user] = "Home"
@@ -116,7 +111,7 @@ async def report_delay(client : Client, message : Message):
         async with c:
                 r = await c.invoke(
                             Report(
-                                peer= await c.resolve_peer(channel_id),
+                                peer= await c.resolve_peer(channel_username),
                                 id=[int(message_id)],
                                 option=b'',
                                 message=msg
