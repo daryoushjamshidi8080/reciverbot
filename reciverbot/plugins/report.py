@@ -1,5 +1,5 @@
 from reciverbot import app, STEP
-from reciverbot.buttons import Buttons
+from reciverbot.buttons import Buttons, ReportButton
 from pyrogram import Client, filters
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from reciverbot.filters import OwnerFilter, StepFilter
@@ -11,6 +11,8 @@ import asyncio
 
 #Object buttons 
 buttons = Buttons()
+#Object report button
+report_button = ReportButton()
 
 
 @app.on_message(filters=filters.regex("Report") & filters.private & OwnerFilter())
@@ -25,27 +27,24 @@ async def report_link(client : Client, message : Message):
     from_user = message.from_user.id
     message_text = message.text
 
+    try:    
+        if message.entities:
+            message_text = message_text.replace("https://t.me/", "")
+            channel_username = message_text.split("/")[0]
+            message_id = message_text.split("/")[1]
+            await client.send_message(from_user, "select report reason", reply_markup=report_button.report_list_buttons())
+
+        elif message.forward_from_chat:
+            channel_username = message.forward_from_chat.username
+            message_id = message.forward_from_message_id
+            await client.send_message(from_user, "select report reason", reply_markup=report_button.report_list_buttons())
+
+        else:
+            await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
+    except Exception as e:
+        print(e)
+        # await message.reply_text('try again',reply_markup=buttons.end_task())
     
-    if message.entities:
-        message_text = message_text.replace("https://t.me/", "")
-        channel_username = message_text.split("/")[0]
-        message_id = message_text.split("/")[1]
-    if message.forward_from_chat:
-        channel_username = message.forward_from_chat.username
-        message_id = message.forward_from_message_id
-    else:
-        await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
-
-
-
-    buttons = InlineKeyboardMarkup(
-        [
-            [InlineKeyboardButton("reason1", callback_data="reason-1"),
-            InlineKeyboardButton("reason2", callback_data="reason-2")]
-        ]
-    )
-
-    await client.send_message(from_user, "select report reason", reply_markup=buttons)
     # STEP[from_user] = ("report", message_link)
     return
 
@@ -53,8 +52,24 @@ async def report_link(client : Client, message : Message):
 async def report_reason(client : Client, callback_query : CallbackQuery):
     from_user = callback_query.from_user.id
     message_link = STEP[from_user][1]
-    reason = callback_query.data.split("-")[1]
+    reason = callback_query.data.split("_")[1]
 
+    if reason == '4':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.Illegal_goods_button())
+        return
+    elif reason == '5':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.Illegal_adult_content_button())
+        return
+    elif reason == '6':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.personal_data_button())
+        return
+    elif reason == '8':
+        await callback_query.message.edit_text('What is Wrong with this message?',reply_markup=report_button.Scam_or_spam_button())
+        return
+    elif reason == '0':
+        await callback_query.message.edit_text("select report reason", reply_markup=report_button.report_list_buttons())
+        return
+    
     await callback_query.message.delete()
     await client.send_message(from_user, "send report messages than click /done")
     STEP[from_user] = ("report_reason", message_link, reason, [])
