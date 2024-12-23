@@ -14,9 +14,12 @@ buttons = Buttons()
 #Object report button
 report_button = ReportButton()
 
+channel_id =  None
+message_id = None
 
 @app.on_message(filters=filters.regex("Report") & filters.private & OwnerFilter())
 async def report(client : Client, message : Message):
+    # global channel_id, message_id
     from_user = message.from_user.id
 
     await client.send_message(from_user, "send message link: ", reply_markup=buttons.end_task())
@@ -43,15 +46,17 @@ async def report_link(client : Client, message : Message):
             await message.reply_text('invalid post ;(', reply_markup=buttons.end_task())
     except Exception as e:
         print(e)
-        # await message.reply_text('try again',reply_markup=buttons.end_task())
+        return
+
+    chat =await app.get_chat(channel_username)
+    channel_id = chat.id
     
-    # STEP[from_user] = ("report", message_link)
+    STEP[from_user] = ("report", message_id, channel_id)
     return
 
 @app.on_callback_query(filters=filters.regex("reason") & OwnerFilter())
 async def report_reason(client : Client, callback_query : CallbackQuery):
     from_user = callback_query.from_user.id
-    message_link = STEP[from_user][1]
     reason = callback_query.data.split("_")[1]
 
     if reason == '4':
@@ -72,7 +77,7 @@ async def report_reason(client : Client, callback_query : CallbackQuery):
     
     await callback_query.message.delete()
     await client.send_message(from_user, "send report messages than click /done")
-    STEP[from_user] = ("report_reason", message_link, reason, [])
+    STEP[from_user] = ("report_reason", message_id, channel_id,reason, [])
     return
 
 @app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_reason"))
