@@ -16,9 +16,18 @@ class StepFilter(filters.Filter):
         return STEP[from_user] == self.step
     
 class AdminFilter(filters.Filter):
+
+    def __init__(self, access_level: int = 1):
+        """
+        1 - Admin
+        2 - Super Admin
+        """
+        self.access_level = access_level
     async def __call__(self, client, message):
         from_user = message.from_user.id
-        admins = [OWNER] + get_admin_list()
+        admins = [OWNER] + get_admin_list(
+            access_level=self.access_level
+        )
         return from_user in admins
     
 class DataFilter(filters.Filter):

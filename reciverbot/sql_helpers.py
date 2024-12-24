@@ -2,20 +2,20 @@ from reciverbot import conn, logger
 import sqlite3
 
 
-def get_admin_list() -> list:
+def get_admin_list(access_level : int = 1) -> list:
     """Returns a list of admin ids"""
     admin_list = []
     cursor = conn.cursor()
-    cursor.execute("SELECT user_id FROM admins")
+    cursor.execute("SELECT user_id FROM admins WHERE access_level >= ?", (access_level,))
     for row in cursor.fetchall():
         admin_list.append(row[0])
     return admin_list
 
 
 #insert admin user id to data base 
-def insert_admin(user_id):
-    sql = 'INSERT INTO admins (user_id) VALUES (?)'
-    values = (user_id,) 
+def insert_admin(user_id, access_level):
+    sql = 'INSERT INTO admins (user_id, access_level) VALUES (?, ?)'
+    values = (user_id, access_level) 
     cur = conn.cursor()
 
     try:

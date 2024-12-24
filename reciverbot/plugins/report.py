@@ -1,10 +1,9 @@
 from reciverbot import app, STEP, logger
 from reciverbot.buttons import Buttons, ReportButton
 from pyrogram import Client, filters
-from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
-from reciverbot.filters import OwnerFilter, StepFilter
+from pyrogram.types import Message, CallbackQuery
+from reciverbot.filters import OwnerFilter, StepFilter, AdminFilter
 from reciverbot.sql_helpers import get_accounts, get_account_proxy
-import random
 from pyrogram.raw.functions.messages import Report
 import asyncio
 
@@ -14,10 +13,8 @@ buttons = Buttons()
 #Object report button
 report_button = ReportButton()
 
-channel_id =  None
-message_id = None
 
-@app.on_message(filters=filters.regex("Report") & filters.private & OwnerFilter())
+@app.on_message(filters=filters.regex("Report") & filters.private & AdminFilter(access_level=2))
 async def report(client : Client, message : Message):
     # global channel_id, message_id
     from_user = message.from_user.id
@@ -25,7 +22,7 @@ async def report(client : Client, message : Message):
     await client.send_message(from_user, "send message link or forward message: ", reply_markup=buttons.end_task())
     STEP[from_user] = 'Report'
 
-@app.on_message(filters=filters.private & OwnerFilter() & StepFilter("Report"))
+@app.on_message(filters=filters.private & AdminFilter(access_level=2) & StepFilter("Report"))
 async def report_link(client : Client, message : Message):
     from_user = message.from_user.id
     message_text = message.text
@@ -55,7 +52,7 @@ async def report_link(client : Client, message : Message):
 
     return
 
-@app.on_callback_query(filters=filters.regex("reason") & OwnerFilter())
+@app.on_callback_query(filters=filters.regex("reason") & AdminFilter(access_level=2))
 async def report_reason(client : Client, callback_query : CallbackQuery):
     from_user = callback_query.from_user.id
 
@@ -89,7 +86,7 @@ async def report_reason(client : Client, callback_query : CallbackQuery):
 
     return
 
-@app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_reason"))
+@app.on_message(filters=filters.private & AdminFilter(access_level=2) & StepFilter("report_reason"))
 async def report_messages(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
@@ -117,7 +114,7 @@ async def report_messages(client : Client, message : Message):
 
     return
 
-@app.on_message(filters=filters.private & OwnerFilter() & StepFilter("report_messages"))
+@app.on_message(filters=filters.private & AdminFilter(access_level=2) & StepFilter("report_messages"))
 async def report_delay(client : Client, message : Message):
     text = message.text
     from_user = message.from_user.id
@@ -132,6 +129,11 @@ async def report_delay(client : Client, message : Message):
         await message.reply("send number")
         return
 
+
+    message_link = message_link.replace("https://t.me/", "")
+    channel_id = message_link.split("/")[0]
+    message_id = message_link.split("/")[1]
+    print(channel_id, message_id)
 
     STEP[from_user] = "Home"
 
@@ -167,6 +169,7 @@ async def report_delay(client : Client, message : Message):
 
 
             await asyncio.sleep(int(text))
+
 
     await message.reply("report secssesfully")
     return
