@@ -24,3 +24,9 @@ async def end_task(cleint, message):
     await message.reply_text('How can I help you?',reply_markup=buttons.start_button())
 
     return
+
+@app.on_callback_query(filters.regex("close"))
+async def close(client: Client, callback: CallbackQuery):
+    await callback.message.delete()
+    STEP[callback.from_user.id] = "Home"
+    await callback.message.reply_text('How can I help you?',reply_markup=buttons.start_button())

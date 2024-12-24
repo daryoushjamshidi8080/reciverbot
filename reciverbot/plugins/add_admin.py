@@ -38,7 +38,7 @@ async def add_admin(client, message):
                 if chat_id in get_admin_list():#Admin inquiry
                     await message.reply_text('It already exists',reply_markup=buttons.start_button())
                 else:
-                    await app.send_message(chat_id, "Select admin access level", reply_markup=InlineKeyboardMarkup(
+                    await app.send_message(user_id, "Select admin access level", reply_markup=InlineKeyboardMarkup(
                         [
                             [InlineKeyboardButton("1-Admin", callback_data=f"add_admin-{chat_id}-1")],
                             [InlineKeyboardButton("2-Super Admin", callback_data=f"add_admin-{chat_id}-2")]

@@ -142,7 +142,16 @@ def get_accounts() -> list[dict[str, str]]:
     finally:
         cur.close()
 
-def get_account_proxy(proxy_id):
+def get_account_proxy(proxy_id : int) -> dict[str, str]:
+    """
+    get account specific proxy
+
+    Args:
+        proxy_id (int): proxy id
+
+    Returns:
+        dict[str, str]: proxy
+    """
     cur = conn.cursor()
     try:
 
@@ -158,5 +167,87 @@ def get_account_proxy(proxy_id):
         return proxy
     except Exception as e:
         logger.error(f"An error occurred get account proxy: {e}")
+    finally:
+        cur.close()
+
+def add_proxy(proxy : str) -> None:
+    """
+    add proxy to database
+
+    Args:
+        proxy (str): proxy
+    """
+    sql = 'INSERT INTO proxies (proxy) VALUES (?)'
+    values = (proxy, )
+    cur = conn.cursor()
+
+    try:
+        cur.execute(sql, values)
+        conn.commit()
+    except Exception as e:
+        logger.error(f"An error occurred add proxy: {e}")
+    finally:
+        cur.close()
+
+def delete_proxy(proxy : str) -> None:
+    """
+    delete proxy from database
+
+    Args:
+        proxy (str): proxy
+    """
+    cur = conn.cursor()
+    try:
+        if proxy == "all":
+            cur.execute('DELETE FROM proxies')
+            conn.commit()
+            return
+        cur.execute('DELETE FROM proxies WHERE proxy = ?', (proxy, ))
+        conn.commit()
+    except Exception as e:
+        logger.error(f"An error occurred delete proxy: {e}")
+    finally:
+        cur.close()
+
+def get_proxy_list() -> list[dict[str, str]]:
+    """
+    get proxy list
+    proxy = {
+        "proxy": "proxy",
+        "id": "id"
+    }
+
+    Returns:
+        list[dict[str, str]]: proxy list
+    """
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT proxy, id FROM proxies').fetchall()
+        proxy_list = []
+        for proxy in result:
+            proxy_list.append({"proxy": proxy[0], "id": proxy[1]})
+        return proxy_list
+    except Exception as e:
+        logger.error(f"An error occurred get proxy list: {e}")
+    finally:
+        cur.close()
+
+def get_accounts_count_by_proxy(proxy_id : int) -> int:
+    """
+    get accounts count by proxy
+
+    Args:
+        proxy_id (int): proxy id
+
+    Returns:
+        int: accounts count
+    """
+    sql = 'SELECT COUNT(id) FROM accounts WHERE proxy = ?'
+    cur = conn.cursor()
+    try:
+        result = cur.execute(sql, (proxy_id, )).fetchone()
+        return result[0]
+    except Exception as e:
+        logger.error(f"An error occurred get accounts count by proxy: {e}")
     finally:
         cur.close()

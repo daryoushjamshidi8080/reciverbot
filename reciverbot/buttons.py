@@ -18,6 +18,9 @@ class Buttons:
                     "Send Message",
                     "Add Admin"
                 ],
+                [
+                    "Proxy"
+                ]
             ],
             resize_keyboard=True
         )
@@ -33,6 +36,18 @@ class Buttons:
             ],resize_keyboard=True
         )
         return end_task_btn
+    
+    def proxy(self):
+        proxy_btn = InlineKeyboardMarkup(
+            [
+                [InlineKeyboardButton("Add Proxy", callback_data='add_proxy')],
+                [InlineKeyboardButton("Remove Proxy", callback_data='remove_proxy')],
+                [InlineKeyboardButton("Proxy List", callback_data='proxy_list')],
+                [InlineKeyboardButton("Reset Proxy List", callback_data='reset_proxy_list')],
+                [InlineKeyboardButton('Close', callback_data='close')]
+            ]
+        )
+        return proxy_btn
     
 
 

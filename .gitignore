@@ -5,7 +5,7 @@ venv
 reciverbot/.env
 
 # Database
-
+database.db
 
 # Pyrogram Session
 reciverbot.session
