@@ -1,4 +1,4 @@
-from reciverbot import app, STEP
+from reciverbot import app, STEP, logger
 from reciverbot.buttons import Buttons, ReportButton
 from pyrogram import Client, filters
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
@@ -163,7 +163,7 @@ async def report_delay(client : Client, message : Message):
                 success_report_count += 1
             except Exception as e:
                 unsuccess_report_count += 1
-                print(e)
+                logger.error(f"Error while reporting message: {e}")
 
 
             await asyncio.sleep(int(text))
