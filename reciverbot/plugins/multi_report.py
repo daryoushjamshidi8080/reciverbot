@@ -1,23 +1,22 @@
 from reciverbot import app, STEP, logger
-from reciverbot.buttons import Buttons, ReportButton, MultiReportButton
+from reciverbot.buttons import Buttons, MultiReportButton
 from pyrogram import Client, filters
-from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
-from reciverbot.filters import OwnerFilter, StepFilter, AdminFilter
+from pyrogram.types import Message, CallbackQuery
+from reciverbot.filters import StepFilter, AdminFilter
 from reciverbot.sql_helpers import get_accounts, get_account_proxy
 import random
 from pyrogram.raw.functions.messages import Report
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
 from pyrogram.types import ReplyKeyboardRemove
-
-import time 
 
 
 async def multi_report_func(account, proxy, msgs, reason, message_id, channel_id, delay ):
 
-
-    # async with Client("report", proxy=proxy, in_memory=True, session_string=account) as c:
-    async with Client("report", in_memory=True, session_string=account) as c:
+    if proxy:
+        c = Client("report", proxy=proxy, in_memory=True, session_string=account)
+    else:
+        c = Client("report", in_memory=True, session_string=account)
+    async with c:
         try:
             for msg in msgs:
                 try:
@@ -211,8 +210,7 @@ async def report_delay(client : Client, message : Message):
     try:
         tasks= []
         for account in accounts:
-            # proxy = get_account_proxy(account[1])
-            proxy = None 
+            proxy = get_account_proxy(account[1])
             tasks.append(multi_report_func(account[0], proxy, messages, reason, message_id, channel_id, report_delay))
         await asyncio.gather(*tasks)
 

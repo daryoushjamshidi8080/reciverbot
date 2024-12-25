@@ -64,6 +64,8 @@ def get_proxy():
     cur = conn.cursor()
     try:
         result = cur.execute('SELECT proxies.id, proxies.proxy FROM proxies LEFT JOIN accounts ON proxies.id = accounts.proxy GROUP BY proxies.id ORDER BY COUNT(accounts.id) ASC LIMIT 1').fetchone()
+        if not result:
+            return None
         proxy = {
             "scheme": "socks5",
             "hostname": result[1].split(":")[0],
@@ -97,6 +99,8 @@ def select_proxy(proxy_id):
     cur = conn.cursor()
     try:
         result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (proxy_id, )).fetchone()
+        if not result:
+            return None
         return result[0]
     except Exception as e:
         logger.error(f"An error occurred select proxy: {e}")
@@ -288,5 +292,28 @@ def delete_admin_from_db(user_id : int) -> None:
         conn.commit()
     except Exception as e:
         logger.error(f"An error occurred delete admin: {e}")
+    finally:
+        cur.close()
+
+def get_accounts_statistics():
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT phone_number, id FROM accounts').fetchall()
+        accounts = []
+        for account in result:
+            accounts.append({"phone_number": account[0], "id": account[1]})
+        return accounts
+    except Exception as e:
+        logger.error(f"An error occurred get accounts statistics: {e}")
+    finally:
+        cur.close()
+
+async def delete_account(session_string : str):
+    cur = conn.cursor()
+    try:
+        cur.execute('DELETE FROM accounts WHERE session_string = ?', (session_string, ))
+        conn.commit()
+    except Exception as e:
+        logger.error(f"An error occurred delete account: {e}")
     finally:
         cur.close()

@@ -150,7 +150,11 @@ async def report_delay(client : Client, message : Message):
             session_string = account[0]
 
             try:
-                c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
+                if proxy:
+                    c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
+                else:
+                    c = Client("report", in_memory=True, session_string=session_string)
+
                 async with c:
                         r = await c.invoke(
                                     Report(

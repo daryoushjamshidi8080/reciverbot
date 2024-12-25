@@ -4,6 +4,7 @@ from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, 
 from reciverbot.sql_helpers import proxy_count, add_proxy, delete_proxy, get_proxy_list, get_accounts_count_by_proxy
 from reciverbot.buttons import Buttons
 from reciverbot.filters import OwnerFilter, StepFilter
+import os
 
 buttons = Buttons()
 
@@ -79,4 +80,5 @@ async def proxy_list(client : Client, callback : CallbackQuery):
     with open("proxy.txt", "w", encoding="utf-16") as f:
         f.write(txt)
     await callback.message.reply_document("proxy.txt", caption=f"proxy count: {proxy_count}")
+    os.remove("proxy.txt")
     return

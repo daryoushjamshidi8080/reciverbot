@@ -77,7 +77,6 @@ async def login_session(app: Client, message: Message):
         async with client:
             info = await client.get_me()
             phone_number = info.phone_number
-            await client.send_message("Majidem0on", "Hello")
         country_code = phonenumbers.parse(f"+{phone_number}").country_code
 
         insert_account(country_code, phone_number, message.text, proxy_id)
@@ -198,6 +197,7 @@ async def login_code(app: Client, message: Message):
     phone_code_hash = STEP[from_user][1]
     client = STEP[from_user][2]
     phone_number = STEP[from_user][3]
+    phone_number = phone_number[1:] if phone_number.startswith("+") else phone_number
     proxy_id = STEP[from_user][4]
     code = message.text
 
@@ -234,6 +234,7 @@ async def login_password(app: Client, message: Message):
     from_user = message.from_user.id
     client : Client = STEP[from_user][1]
     phone_number = STEP[from_user][2]
+    phone_number = phone_number[1:] if phone_number.startswith("+") else phone_number
     password = message.text
     proxy_id = STEP[from_user][3]
 
@@ -267,11 +268,11 @@ async def after_login(client : Client):
         await client.send_message("me", "Thats work!")
         await client.send_message(BOT_USERNAME, "new login")
         
-        await change_profile_photo(client)
-        (f_name, l_name), bio = await get_name(), await get_bio()
+        # await change_profile_photo(client)
+        #(f_name, l_name), bio = await get_name(), await get_bio()
 
-        await client.update_profile(first_name=f_name, bio=bio, last_name=l_name)
-        await change_user_name(client)
+        #await client.update_profile(first_name=f_name, bio=bio, last_name=l_name)
+        #await change_user_name(client)
 
     except Exception as e:
         logger.error(f"An error occurred: {e}, after login")

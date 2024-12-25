@@ -19,7 +19,8 @@ class Buttons:
                     "Admin"
                 ],
                 [
-                    "Proxy"
+                    "Proxy",
+                    "Accounts"
                 ]
             ],
             resize_keyboard=True
