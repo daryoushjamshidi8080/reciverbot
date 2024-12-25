@@ -2,7 +2,7 @@ from reciverbot import conn, logger
 import sqlite3
 
 
-def get_admin_list(access_level : int = 1) -> list:
+def get_admin_list(access_level : int = 1) -> list[int]:
     """Returns a list of admin ids"""
     admin_list = []
     cursor = conn.cursor()
@@ -249,5 +249,44 @@ def get_accounts_count_by_proxy(proxy_id : int) -> int:
         return result[0]
     except Exception as e:
         logger.error(f"An error occurred get accounts count by proxy: {e}")
+    finally:
+        cur.close()
+
+def get_admins_info() -> list[dict[str, int]]:
+    """
+    get admins info
+    {
+        "user_id": "user_id",
+        "access_level": "access_level"
+    }
+
+    Returns:
+        list[dict[str, int]]: admins
+    """
+    cur = conn.cursor()
+    try:
+        result = cur.execute('SELECT user_id, access_level FROM admins').fetchall()
+        admins = []
+        for admin in result:
+            admins.append({"user_id": admin[0], "access_level": admin[1]})
+        return admins
+    except Exception as e:
+        logger.error(f"An error occurred get admins info: {e}")
+    finally:
+        cur.close()
+
+def delete_admin_from_db(user_id : int) -> None:
+    """
+    delete admin from database
+
+    Args:
+        user_id (int): user id
+    """
+    cur = conn.cursor()
+    try:
+        cur.execute('DELETE FROM admins WHERE user_id = ?', (user_id, ))
+        conn.commit()
+    except Exception as e:
+        logger.error(f"An error occurred delete admin: {e}")
     finally:
         cur.close()

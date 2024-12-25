@@ -16,7 +16,7 @@ class Buttons:
                 [
                     "Add Acount",
                     "Send Message",
-                    "Add Admin"
+                    "Admin"
                 ],
                 [
                     "Proxy"
