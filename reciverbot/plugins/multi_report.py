@@ -28,6 +28,15 @@ async def multi_report_func(account, proxy, msgs, reason, message_id, channel_id
                                     message=msg
                                 )
                                 )
+                    if " , " in delay:
+                        min, max = delay.split(" , ")
+                        z = random.randint(int(min), int(max))
+                    if " ," in delay:
+                        min, max = delay.split(" ,")
+                        z = random.randint(int(min), int(max))
+                    if ", " in delay:
+                        min, max = delay.split(", ")
+                        z = random.randint(int(min), int(max))
                     if "," in delay:
                         min, max = delay.split(",")
                         z = random.randint(int(min), int(max))
@@ -166,7 +175,7 @@ async def report_messages(client : Client, message : Message):
     reason = STEP[from_user][3]
     messages : list = STEP[from_user][4]
 
-    delay = int(text)
+    delay = text
 
     account_count = len(get_accounts())
     

@@ -26,6 +26,8 @@ async def add_proxy_func(client : Client, callback : CallbackQuery):
 async def add_proxy_get_proxy(client : Client, message : Message):
     from_user = message.from_user.id
     text = message.text
+    if not text:
+        return
     if "\n" in text:
         text = text.replace("\n", " ")
     proxy_list = text.split(" ")
