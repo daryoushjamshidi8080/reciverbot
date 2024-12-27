@@ -66,13 +66,20 @@ def get_proxy():
         result = cur.execute('SELECT proxies.id, proxies.proxy FROM proxies LEFT JOIN accounts ON proxies.id = accounts.proxy GROUP BY proxies.id ORDER BY COUNT(accounts.id) ASC LIMIT 1').fetchone()
         if not result:
             return None
-        proxy = {
-            "scheme": "socks5",
-            "hostname": result[1].split(":")[0],
-            "port": int(result[1].split(":")[1]),
-            "username": result[1].split(":")[2],
-            "password": result[1].split(":")[3],
-        }
+        if len(result[1].split(":")) == 2:
+            proxy = {
+                "scheme": "socks5",
+                "hostname": result[1].split(":")[0],
+                "port": int(result[1].split(":")[1]),
+            }
+        elif len(result[1].split(":")) == 4:
+            proxy = {
+                "scheme": "socks5",
+                "hostname": result[1].split(":")[0],
+                "port": int(result[1].split(":")[1]),
+                "username": result[1].split(":")[2],
+                "password": result[1].split(":")[3],
+            }
         proxy_id = result[0]
 
         return (proxy_id, proxy)
@@ -161,13 +168,20 @@ def get_account_proxy(proxy_id : int) -> dict[str, str]:
 
         result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (proxy_id, )).fetchone()
 
-        proxy = {
-            "scheme": "socks5",
-            "hostname": result[0].split(":")[0],
-            "port": int(result[0].split(":")[1]),
-            "username": result[0].split(":")[2],
-            "password": result[0].split(":")[3],
-        }
+        if len(result[1].split(":")) == 2:
+            proxy = {
+                "scheme": "socks5",
+                "hostname": result[1].split(":")[0],
+                "port": int(result[1].split(":")[1]),
+            }
+        elif len(result[1].split(":")) == 4:
+            proxy = {
+                "scheme": "socks5",
+                "hostname": result[0].split(":")[0],
+                "port": int(result[0].split(":")[1]),
+                "username": result[0].split(":")[2],
+                "password": result[0].split(":")[3],
+            }
         return proxy
     except Exception as e:
         logger.error(f"An error occurred get account proxy: {e}")

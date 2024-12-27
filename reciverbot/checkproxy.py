@@ -15,13 +15,20 @@ async def check_proxy(proxy_id, session_string):
         return await check_proxy(proxy_id, session_string)
     else:
         result_p = result
-    proxy = {
-        "scheme": "socks5",
-        "hostname": result_p.split(":")[0],
-        "port": int(result_p.split(":")[1]),
-        "username": result_p.split(":")[2],
-        "password": result_p.split(":")[3],
-    }
+    if len(result_p.split(":")) == 2:
+        proxy = {
+            "scheme": "socks5",
+            "hostname": result_p.split(":")[0],
+            "port": int(result_p.split(":")[1]),
+        }
+    elif len(result_p.split(":")) == 4:
+        proxy = {
+            "scheme": "socks5",
+            "hostname": result_p.split(":")[0],
+            "port": int(result_p.split(":")[1]),
+            "username": result_p.split(":")[2],
+            "password": result_p.split(":")[3],
+        }
     try:
         client = Client(":memory:", session_string=session_string, in_memory=True, proxy=proxy)
         await asyncio.wait_for(client.connect(), 12)
