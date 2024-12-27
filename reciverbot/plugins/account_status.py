@@ -1,6 +1,6 @@
 from reciverbot import app, STEP, logger
 from pyrogram import Client, filters
-from pyrogram.types import Message
+from pyrogram.types import Message, CallbackQuery
 from pyrogram.errors import SessionExpired, SessionRevoked, UserDeactivated, UserDeactivatedBan, AuthKeyUnregistered
 from reciverbot.filters import StepFilter, AdminFilter
 from reciverbot.checkproxy import check_proxy
@@ -38,6 +38,16 @@ async def check_accounts(session_string, proxy):
 
 @app.on_message(filters.private & filters.regex('Accounts') & AdminFilter(access_level=2) & StepFilter("Home"))
 async def account_status(client : Client, message : Message):
+    await account_status_func(client, message)
+    return
+
+@app.on_callback_query(filters.regex("account_status") & AdminFilter(access_level=2))
+async def account_status(client : Client, callback_query : CallbackQuery):
+    from_user = callback_query.from_user.id
+    await account_status_func(client, callback_query.message)
+    return
+
+async def account_status_func(client : Client, message : Message):
     accounts = get_accounts_statistics()
     account_count = len(accounts)
     await message.reply(f"accounts: {account_count}")

@@ -193,15 +193,20 @@ def add_proxy(proxy : str) -> None:
     finally:
         cur.close()
 
-def delete_proxy(proxy : str) -> None:
+def delete_proxy(proxy : str, proxy_id=False) -> None:
     """
     delete proxy from database
 
     Args:
         proxy (str): proxy
+        proxy_id (int, optional): proxy id. Defaults to False.
     """
     cur = conn.cursor()
     try:
+        if proxy_id:
+            cur.execute('DELETE FROM proxies WHERE id = ?', (proxy_id, ))
+            conn.commit()
+            return
         if proxy == "all":
             cur.execute('DELETE FROM proxies')
             conn.commit()

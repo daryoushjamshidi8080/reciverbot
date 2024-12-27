@@ -1,10 +1,11 @@
 from reciverbot import app, STEP, logger
 from reciverbot.buttons import Buttons, ReportButton
 from pyrogram import Client, filters
-from pyrogram.types import Message, CallbackQuery
+from pyrogram.types import Message, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 from reciverbot.filters import OwnerFilter, StepFilter, AdminFilter
 from reciverbot.sql_helpers import get_accounts, get_account_proxy
 from pyrogram.raw.functions.messages import Report
+from reciverbot.utils import progress_bar
 import asyncio
 
 
@@ -16,11 +17,25 @@ report_button = ReportButton()
 
 @app.on_message(filters=filters.regex("Report") & filters.private & AdminFilter(access_level=2))
 async def report(client : Client, message : Message):
-    # global channel_id, message_id
     from_user = message.from_user.id
 
+    await client.send_message(from_user, "⚠️ Before report check your account status", reply_markup=InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("Account status", callback_data="account_status"),
+                InlineKeyboardButton("Start report", callback_data="start_report")
+            ]
+        ]
+    ))
+    return
+
+
+@app.on_callback_query(filters=filters.regex("start_report") & AdminFilter(access_level=2))
+async def start_report(client : Client, callback_query : CallbackQuery):
+    from_user = callback_query.from_user.id
     await client.send_message(from_user, "send message link or forward message: ", reply_markup=buttons.end_task())
     STEP[from_user] = 'Report'
+    return
 
 @app.on_message(filters=filters.private & AdminFilter(access_level=2) & StepFilter("Report"))
 async def report_link(client : Client, message : Message):
@@ -101,7 +116,7 @@ async def report_messages(client : Client, message : Message):
         if len(messages) == 0:
             await message.reply("not added any message yet")
             return
-        await message.reply("messages added secssesfully\nnow send delay :")
+        await message.reply("messages added secssesfully\nnow send delay:")
 
         STEP[from_user] = ("report_messages", message_id, channel_id, reason, messages)
 
@@ -128,20 +143,21 @@ async def report_delay(client : Client, message : Message):
     if not text.isdigit():
         await message.reply("send number")
         return
-
-
-    message_link = message_link.replace("https://t.me/", "")
-    channel_id = message_link.split("/")[0]
-    message_id = message_link.split("/")[1]
-    print(channel_id, message_id)
+        
 
     STEP[from_user] = "Home"
 
     accounts = get_accounts()
     account_count = len(accounts)
-    await message.reply(f"reporting {account_count} accounts")
+    report_msg = await message.reply(f"""🚀 Report started 🚀
+👥 Account count : {account_count} 
+💬 Messages count : {len(messages)}
+⏳ Report delay : {text}
+⚠️ Reason : {reason.decode("utf-8")} 
+""")
     success_report_count = 0
     unsuccess_report_count = 0
+    total = len(messages) * account_count
 
     for msg  in messages:
         for account in accounts:
@@ -164,18 +180,37 @@ async def report_delay(client : Client, message : Message):
                                         message=msg
                                     )
                                     )
-                        print(r)
-                await client.send_message(from_user, f"report {success_report_count} secssesfully2\nunsuccess report {unsuccess_report_count}")
                 success_report_count += 1
             except Exception as e:
                 unsuccess_report_count += 1
                 logger.error(f"Error while reporting message: {e}")
 
-
+            try:
+                progress = await progress_bar(success_report_count+unsuccess_report_count, total)
+                await report_msg.edit_text(f"""⏳ Reporting... ⏳
+👥 Account count : {account_count}
+💬 Messages count : {len(messages)}
+⏳ Report delay : {text}
+⚠️ Reason : {reason.decode("utf-8")}
+✅ Success report : {success_report_count}
+❌ Unsuccess report : {unsuccess_report_count}
+📊 Progress : {progress}
+""")
+            except Exception as e:
+                logger.error(f"Error while sending report message: {e}")
             await asyncio.sleep(int(text))
 
 
-    await message.reply("report secssesfully")
+    await report_msg.edit_text(f"""✅ Report successfully completed ✅
+👥 Account count : {account_count}
+💬 Messages count : {len(messages)}
+⏳ Report delay : {text}
+⚠️ Reason : {reason.decode("utf-8")}
+✅ Success report : {success_report_count}
+❌ Unsuccess report : {unsuccess_report_count}
+📊 Progress : 100% 
+""")
+    await message.reply("🚀")
     return
 
         

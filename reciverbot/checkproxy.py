@@ -28,8 +28,11 @@ async def check_proxy(proxy_id, session_string):
     except AuthKeyDuplicated:
         return 0, "AUTH KEY DUPLICATED"
     except Exception as e:
-        delete_proxy(proxy_id)
+        print(1)
+        delete_proxy("0", proxy_id=proxy_id)
+        print(2)
         result = proxy_count()
+        print(3)
         if result == 0:
             return 0, "PROXY NOT FOUND"
         

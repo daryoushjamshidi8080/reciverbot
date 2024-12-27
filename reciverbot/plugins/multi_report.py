@@ -28,14 +28,17 @@ async def multi_report_func(account, proxy, msgs, reason, message_id, channel_id
                                     message=msg
                                 )
                                 )
-                    print(f"Report result: {result}")   
-                    z = random.randint(1, int(delay))
+                    if "," in delay:
+                        min, max = delay.split(",")
+                        z = random.randint(int(min), int(max))
+                    else:
+                        z = random.randint(1, int(delay))
                     await asyncio.sleep(z)
                     
                 except Exception as e :
                     logger.error(f"An error occurred multi_report_func: {e}")
         except Exception as e :
-            print(e)
+            logger.error(f"An error occurred multi_report_func: {e}")
 
 
 def run_async_in_thread(loop, coro):
@@ -140,7 +143,7 @@ async def report_messages(client : Client, message : Message):
         if len(messages) == 0:
             await message.reply("not added any message yet")
             return
-        await message.reply("messages added secssesfully\nnow send delay :")
+        await message.reply("messages added secssesfully\nnow send delay :\nsend number or min,max\nforexample: 10,20")
 
         STEP[from_user] = ("multi_report_messages", message_id, channel_id, reason, messages)
 
@@ -163,10 +166,6 @@ async def report_messages(client : Client, message : Message):
     reason = STEP[from_user][3]
     messages : list = STEP[from_user][4]
 
-
-    if not text.isdigit():
-        await message.reply("send number")
-        return
     delay = int(text)
 
     account_count = len(get_accounts())
@@ -206,7 +205,13 @@ async def report_delay(client : Client, message : Message):
     accounts = accounts[:int(text)]
     account_count = len(accounts)
 
-    await message.reply(f"reporting {account_count} accounts and --> Wait for the process to finish", reply_markup=ReplyKeyboardRemove())
+    m = await message.reply(f"""🚀Multi Report started 🚀
+👥 Account count : {account_count}
+💬 Messages count : {len(messages)}
+⏳ Report delay : {report_delay}
+⚠️ Reason : {reason.decode("utf-8")} 
+""",
+                        reply_markup=ReplyKeyboardRemove())
     try:
         tasks= []
         for account in accounts:
@@ -214,6 +219,6 @@ async def report_delay(client : Client, message : Message):
             tasks.append(multi_report_func(account[0], proxy, messages, reason, message_id, channel_id, report_delay))
         await asyncio.gather(*tasks)
 
-        await message.reply_text('The preparation of multiple reports is finished', reply_markup=buttons.start_button())
+        await m.reply_text('🚀', reply_markup=buttons.start_button())
     except Exception as e :
         logger.error(f"An error occurred multi_report: {e}")

@@ -15,7 +15,6 @@ class Buttons:
 
                 [
                     "Add Acount",
-                    "Send Message",
                     "Admin"
                 ],
                 [
