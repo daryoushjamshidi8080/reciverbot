@@ -94,6 +94,7 @@ async def login_session(app: Client, message: Message):
 async def login_phone(app: Client, message: Message):
     from_user = message.from_user.id
     phone_number = message.text
+    print(1)
 
     if "api_id_hash.txt" not in os.listdir():
         api_id = API_ID
@@ -108,6 +109,8 @@ async def login_phone(app: Client, message: Message):
             return
         api_id, api_hash = random.choice(api_id_hash).split(":")
 
+    print(2)
+
     proxy_count_varible = proxy_count()
     if proxy_count_varible == "error":
         await app.send_message(from_user, "An error occurred check error log file")
@@ -117,28 +120,29 @@ async def login_phone(app: Client, message: Message):
     if proxy_count_varible == 0:
         await app.send_message(from_user, "No proxies available", buttons.start_button())
         return
-    
+    print(3)
     proxy = get_proxy()
-
+    print(4)
     if proxy == "error":
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: proxy")
         return
-    
+    print(5)
     proxy_id = proxy[0]
     proxy = proxy[1]
-
+    print(6)
     if "device.txt" not in os.listdir():
         device_model = "pixel 5"
     else :
         with open("device.txt", "r") as f:
             device_models = f.read().split("\n")
         device_model = random.choice(device_models) if len(device_models) > 0 else "Pixel 5"
-
+    print(7)
     app_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
     system_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
-
+    print(8)
     try:
+        print(9)
         client = Client(
             f":memory:{phone_number}",
             api_id=api_id,
@@ -149,18 +153,25 @@ async def login_phone(app: Client, message: Message):
             app_version=app_version,
             system_version=system_version
         )
+        print(10)
         await asyncio.wait_for(client.connect(), 12)
+        print(11)
         sent_code_info = await client.send_code(phone_number)
+        print(12)
         await app.send_message(from_user, "Send login code", reply_markup=buttons.end_task())
 
         STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number, proxy_id)
 
     except asyncio.TimeoutError:
-        del_proxy = delete_proxy(proxy_id)
-        if del_proxy == "error":
+        print(13)
+        del_proxy = delete_proxy('0', proxy_id=proxy_id)
+        print(14)
+        if del_proxy == "error":    
+            print(15)
             await app.send_message(from_user, "An error occurred check error log file")
             logger.error(f"An error occurred: del_proxy")
             return
+        print(16)
         await login_phone(app, message)
     
     except ApiIdInvalid:
