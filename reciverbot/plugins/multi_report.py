@@ -228,6 +228,9 @@ async def report_delay(client : Client, message : Message):
             session_string = account[0]
             proxy_id = account[1]
             proxy = get_account_proxy(proxy_id)
+            print(proxy_id)
+            print("#####################################################")
+            print(proxy)
             if not proxy:
                 await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
                 return
