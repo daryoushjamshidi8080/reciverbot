@@ -175,12 +175,12 @@ def get_account_proxy(proxy_id : int) -> dict[str, str]:
 
         if not result:
             return None
-        print(1)
+
         if len(result[0].split(":")) == 2:
             proxy = {
                 "scheme": "socks5",
-                "hostname": result[1].split(":")[0],
-                "port": int(result[1].split(":")[1]),
+                "hostname": result[0].split(":")[0],
+                "port": int(result[0].split(":")[1]),
             }
         elif len(result[0].split(":")) == 4:
             proxy = {
