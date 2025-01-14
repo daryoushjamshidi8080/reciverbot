@@ -20,7 +20,11 @@ class Buttons:
                 [
                     "Proxy",
                     "Accounts"
-                ]
+                ],
+                # [
+                #     "Join channel",
+                #     "Leave channel"
+                # ]
             ],
             resize_keyboard=True
         )

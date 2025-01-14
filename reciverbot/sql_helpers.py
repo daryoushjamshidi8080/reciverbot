@@ -140,13 +140,18 @@ def update_account_proxy(proxy_id, session_string):
         cur.close()
 
 
-def get_accounts() -> list[dict[str, str]]:
+def get_accounts(phone_number : bool= False) -> list[dict[str, str]]:
     cur = conn.cursor()
+    account_list = []
     try:
-        result = cur.execute('SELECT session_string, proxy FROM accounts').fetchall()
-        account_list = []
-        for account in result:
-            account_list.append({"session_string": account[0], "proxy": account[1]})
+        if phone_number:
+            result = cur.execute('SELECT session_string, proxy, phone_number FROM accounts').fetchall()
+            for account in result:
+                account_list.append({"session_string": account[0], "proxy": account[1], "phone_number": account[2]})
+        else:
+            result = cur.execute('SELECT session_string, proxy FROM accounts').fetchall()
+            for account in result:
+                account_list.append({"session_string": account[0], "proxy": account[1]})
         return result
     except Exception as e:
         logger.error(f"An error occurred get accounts: {e}")
@@ -168,13 +173,16 @@ def get_account_proxy(proxy_id : int) -> dict[str, str]:
 
         result = cur.execute('SELECT proxy FROM proxies WHERE id = ?', (proxy_id, )).fetchone()
 
-        if len(result[1].split(":")) == 2:
+        if not result:
+            return None
+
+        if len(result[0].split(":")) == 2:
             proxy = {
                 "scheme": "socks5",
                 "hostname": result[1].split(":")[0],
                 "port": int(result[1].split(":")[1]),
             }
-        elif len(result[1].split(":")) == 4:
+        elif len(result[0].split(":")) == 4:
             proxy = {
                 "scheme": "socks5",
                 "hostname": result[0].split(":")[0],
@@ -334,5 +342,22 @@ async def delete_account(session_string : str):
         conn.commit()
     except Exception as e:
         logger.error(f"An error occurred delete account: {e}")
+    finally:
+        cur.close()
+
+def get_accounts_count() -> int:
+    """
+    get accounts count
+
+    Returns:
+        int: accounts count
+    """
+    sql = 'SELECT COUNT(id) FROM accounts'
+    cur = conn.cursor()
+    try:
+        result = cur.execute(sql).fetchone()
+        return result[0]
+    except Exception as e:
+        logger.error(f"An error occurred get accounts count: {e}")
     finally:
         cur.close()

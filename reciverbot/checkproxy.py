@@ -3,7 +3,7 @@ from pyrogram.errors import AuthKeyDuplicated
 import asyncio
 from reciverbot.sql_helpers import select_proxy, proxy_count, set_proxy, update_account_proxy, delete_proxy
 
-async def check_proxy(proxy_id, session_string):
+async def check_proxy(proxy_id, session_string, time_to_wait=12):
     result = select_proxy(proxy_id)
     if not result:
         result = proxy_count()
@@ -31,15 +31,17 @@ async def check_proxy(proxy_id, session_string):
         }
     try:
         client = Client(":memory:", session_string=session_string, in_memory=True, proxy=proxy)
-        await asyncio.wait_for(client.connect(), 12)
+        await asyncio.wait_for(client.connect(), time_to_wait)
     except AuthKeyDuplicated:
         return 0, "AUTH KEY DUPLICATED"
     except Exception as e:
-        print(1)
+        # delete expired proxy
         delete_proxy("0", proxy_id=proxy_id)
-        print(2)
+        # save deleted proxies list
+        with open("delete_proxy.txt", "a", encoding="utf-8") as f:
+            f.write(f"{proxy_id}\n")
+
         result = proxy_count()
-        print(3)
         if result == 0:
             return 0, "PROXY NOT FOUND"
         

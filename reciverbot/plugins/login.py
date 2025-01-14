@@ -13,6 +13,111 @@ import asyncio
 
 buttons = Buttons()
 
+android_phones = [
+    "Samsung Galaxy S21",
+    "Samsung Galaxy S21+",
+    "Samsung Galaxy S21 Ultra",
+    "Samsung Galaxy Z Fold 3",
+    "Samsung Galaxy Z Flip 3",
+    "Samsung Galaxy A52",
+    "Samsung Galaxy A72",
+    "Samsung Galaxy M32",
+    "Samsung Galaxy F22",
+    "Samsung Galaxy S22",
+    "Samsung Galaxy S22+",
+    "Samsung Galaxy S22 Ultra",
+    "Samsung Galaxy Z Fold 4",
+    "Samsung Galaxy Z Flip 4",
+    "Samsung Galaxy A53",
+    "Samsung Galaxy A73",
+    "Samsung Galaxy M33",
+    "Samsung Galaxy F23",
+    "Samsung Galaxy S23",
+    "Samsung Galaxy S23+",
+    "Samsung Galaxy S23 Ultra",
+    "Samsung Galaxy Z Fold 5",
+    "Samsung Galaxy Z Flip 5",
+    "Samsung Galaxy A54",
+    "Samsung Galaxy A74",
+    "Samsung Galaxy M34",
+    "Samsung Galaxy F24",
+    "Google Pixel 6",
+    "Google Pixel 6 Pro",
+    "Google Pixel 6a",
+    "Google Pixel 7",
+    "Google Pixel 7 Pro",
+    "Google Pixel 7a",
+    "Google Pixel 8",
+    "Google Pixel 8 Pro",
+    "Google Pixel 8a",
+    "Google Pixel 9",
+    "Google Pixel 9 Pro",
+    "Google Pixel 9 Pro XL",
+    "Google Pixel 9 Pro Fold",
+    "OnePlus 9",
+    "OnePlus 9 Pro",
+    "OnePlus 9R",
+    "OnePlus Nord 2",
+    "OnePlus Nord CE 5G",
+    "OnePlus 10 Pro",
+    "OnePlus 10R",
+    "OnePlus Nord 2T",
+    "OnePlus Nord CE 2",
+    "OnePlus 11",
+    "OnePlus 11R",
+    "OnePlus Nord 3",
+    "OnePlus Nord CE 3",
+    "OnePlus 12",
+    "OnePlus 12R",
+    "OnePlus Nord 4",
+    "OnePlus Nord CE 4",
+    "Xiaomi Mi 11",
+    "Xiaomi Mi 11 Pro",
+    "Xiaomi Mi 11 Ultra",
+    "Xiaomi Mi 11 Lite",
+    "Xiaomi Redmi Note 10",
+    "Xiaomi Redmi Note 10 Pro",
+    "Xiaomi Redmi Note 10S",
+    "Xiaomi Mi 12",
+    "Xiaomi Mi 12 Pro",
+    "Xiaomi Mi 12 Ultra",
+    "Xiaomi Redmi Note 11",
+    "Xiaomi Redmi Note 11 Pro",
+    "Xiaomi Redmi Note 11S",
+    "Xiaomi Mi 13",
+    "Xiaomi Mi 13 Pro",
+    "Xiaomi Mi 13 Ultra",
+    "Xiaomi Redmi Note 12",
+    "Xiaomi Redmi Note 12 Pro",
+    "Xiaomi Redmi Note 12S",
+    "Oppo Find X3 Pro",
+    "Oppo Find X3 Neo",
+    "Oppo Find X3 Lite",
+    "Oppo Reno6 Pro",
+    "Oppo Reno6",
+    "Oppo Find X5 Pro",
+    "Oppo Find X5",
+    "Oppo Reno7 Pro",
+    "Oppo Reno7",
+    "Oppo Find X6 Pro",
+    "Oppo Find X6",
+    "Oppo Reno8 Pro",
+    "Oppo Reno8",
+    "Vivo X60 Pro",
+    "Vivo X60",
+    "Vivo V21",
+    "Vivo X70 Pro",
+    "Vivo X70",
+    "Vivo V23",
+    "Vivo X80 Pro",
+    "Vivo X80",
+    "Vivo V25",
+    "Vivo X90 Pro",
+    "Vivo X90",
+    "Vivo V27"
+]
+
+
 @app.on_message(filters.regex("End") & filters.private & AdminFilter() & (StepFilter("login_session") | StepFilter("login_phone") | StepFilter("login_code")))
 async def end_task_login(app: Client, message: Message):
     from_user = message.from_user.id
@@ -94,13 +199,10 @@ async def login_session(app: Client, message: Message):
 async def login_phone(app: Client, message: Message):
     from_user = message.from_user.id
     phone_number = message.text
-    print(1)
 
     if "api_id_hash.txt" not in os.listdir():
         api_id = API_ID
         api_hash = API_HASH
-        # await app.send_message(from_user, "API NOT FOUND")
-        # return
     else:
         with open("api_id_hash.txt", "r") as f:
             api_id_hash = f.read().split("\n")
@@ -109,7 +211,6 @@ async def login_phone(app: Client, message: Message):
             return
         api_id, api_hash = random.choice(api_id_hash).split(":")
 
-    print(2)
 
     proxy_count_varible = proxy_count()
     if proxy_count_varible == "error":
@@ -120,29 +221,28 @@ async def login_phone(app: Client, message: Message):
     if proxy_count_varible == 0:
         await app.send_message(from_user, "No proxies available", buttons.start_button())
         return
-    print(3)
+    
     proxy = get_proxy()
-    print(4)
+
     if proxy == "error":
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: proxy")
         return
-    print(5)
+    
     proxy_id = proxy[0]
     proxy = proxy[1]
-    print(6)
+
     if "device.txt" not in os.listdir():
-        device_model = "pixel 5"
+        device_model = random.choice(android_phones)
     else :
         with open("device.txt", "r") as f:
             device_models = f.read().split("\n")
-        device_model = random.choice(device_models) if len(device_models) > 0 else "Pixel 5"
-    print(7)
+        device_model = random.choice(device_models) if len(device_models) > 0 else random.choice(android_phones)
+
     app_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
     system_version = f"{random.randint(1, 10)}.{random.randint(1, 10)}.{random.randint(1, 10)}"
-    print(8)
+
     try:
-        print(9)
         client = Client(
             f":memory:{phone_number}",
             api_id=api_id,
@@ -153,25 +253,19 @@ async def login_phone(app: Client, message: Message):
             app_version=app_version,
             system_version=system_version
         )
-        print(10)
+
         await asyncio.wait_for(client.connect(), 12)
-        print(11)
         sent_code_info = await client.send_code(phone_number)
-        print(12)
         await app.send_message(from_user, "Send login code", reply_markup=buttons.end_task())
 
         STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number, proxy_id)
 
     except asyncio.TimeoutError:
-        print(13)
         del_proxy = delete_proxy('0', proxy_id=proxy_id)
-        print(14)
-        if del_proxy == "error":    
-            print(15)
+        if del_proxy == "error":
             await app.send_message(from_user, "An error occurred check error log file")
             logger.error(f"An error occurred: del_proxy")
             return
-        print(16)
         await login_phone(app, message)
     
     except ApiIdInvalid:
@@ -206,7 +300,7 @@ async def login_phone(app: Client, message: Message):
 async def login_code(app: Client, message: Message):
     from_user = message.from_user.id
     phone_code_hash = STEP[from_user][1]
-    client = STEP[from_user][2]
+    client : Client = STEP[from_user][2]
     phone_number = STEP[from_user][3]
     phone_number = phone_number[1:] if phone_number.startswith("+") else phone_number
     proxy_id = STEP[from_user][4]
@@ -216,15 +310,14 @@ async def login_code(app: Client, message: Message):
 
     try:
         await client.sign_in(str(phone_number), phone_code_hash, code)
-        await client.disconnect()
-        async with client:
-            session_string = await client.export_session_string()
+        session_string = await client.export_session_string()
         task = asyncio.create_task(after_login(client))
-        await  asyncio.gather(task)
+        await asyncio.gather(task)
 
         country_code = phonenumbers.parse(phone_number if phone_number.startswith("+") else f"+{phone_number}").country_code
         insert_account(country_code, phone_number, session_string, proxy_id)
         await message.reply("Account added successfully")
+        await client.disconnect()
         
     except SessionPasswordNeeded:
             await app.send_message(from_user, "Send account password", reply_markup=buttons.end_task())
@@ -276,78 +369,9 @@ async def login_password(app: Client, message: Message):
 
 async def after_login(client : Client):
     try:
-        await client.send_message("me", "Thats work!")
-        await client.send_message(BOT_USERNAME, "new login")
-        
-        # await change_profile_photo(client)
-        #(f_name, l_name), bio = await get_name(), await get_bio()
-
-        #await client.update_profile(first_name=f_name, bio=bio, last_name=l_name)
-        #await change_user_name(client)
+        m = await client.send_message("me", f"{random.randint(1, 100)}")
+        await asyncio.sleep(5)
+        await m.delete()
 
     except Exception as e:
         logger.error(f"An error occurred: {e}, after login")
-
-
-# change profile functions
-# get new name
-async def get_name():
-    if "name.txt" not in os.listdir():
-        logger.error("name.txt not found")
-        name = "John Doe"
-    else:
-        with open("name.txt", "r") as f:
-            names = f.read().split("\n")
-        name = random.choice(names) if names[0] else "John Doe"
-    f_name = name.split()[0]
-    l_name = name.split()[1] if len(name.split()) > 1 else ""
-    return f_name, l_name
-
-# get new bio
-async def get_bio():
-    if "bio.txt" not in os.listdir():
-        logger.error("bio.txt not found")
-        choice = "I am a sleepy"
-    else:
-        with open("bio.txt", "r") as f:
-            bios = f.read().split("\n")
-        choice = random.choice(bios) if bios[0] else "I am a sleepy"
-    if len(choice) > 70:
-        choice = choice[:69]
-    return choice
-
-# create new username
-async def get_username(startword=None):
-    words = ["apple", "banana", "cat", "dog", "happy", "sad","house", "tree", "car", "book", "rain", "sun","cloud", "river", "mountain", "forest", "ocean", "sky","friend", "family", "school", "work", "music", "dance","read", "write", "learn", "play", "eat", "sleep","think", "feel", "see", "hear", "smell", "taste","big", "small", "hot", "cold", "long", "short","new", "old", "fast", "slow", "high", "low","up", "down", "left", "right", "in", "out","on", "off", "before", "after", "with", "without","beautiful", "ugly", "good", "bad", "funny", "serious","interesting", "boring", "easy", "difficult", "happy", "sad""technology", "innovation", "artificial intelligence", "machine learning","data science", "programming", "software", "hardware", "internet","website", "app", "cloud computing", "cybersecurity", "robotics","automation", "sustainability", "creativity", "imagination", "art","music", "literature", "history", "science", "philosophy", "psychology","sociology", "anthropology", "economics", "politics", "culture", "society","adventure", "exploration", "discovery", "mystery", "challenge", "achievement","courage", "determination", "resilience", "hope", "inspiration", "motivation","peace", "love", "happiness", "kindness", "compassion", "empathy","gratitude", "forgiveness", "understanding", "respect", "freedom", "justice"]
-    end_word = startword if startword else random.choice(words)
-    end_word = f"{end_word}_{random.choice(words)}"
-    end_word = f"{end_word}_{random.choice([1,2,3,4,5,6,7,8,9,0])}"
-    if len(end_word) > 32:
-        end_word = end_word[:30]
-        if end_word[-1] == "_":
-            end_word = end_word[:-1]
-    elif len(end_word) < 6:
-        get_username(startword=end_word)
-    return end_word
-
-# change profile photo with client
-async def change_profile_photo(client : Client):
-    if "photos" not in os.listdir():
-        os.mkdir("photos")
-    if len(os.listdir('photos')) > 0:
-        photo = random.choice(os.listdir('photos'))
-        try:
-            await client.set_profile_photo(photo=f"photos/{photo}")
-        except:
-            os.remove(f"photos/{photo}")
-            logger.error(f"photo {photo} is removed")
-            await change_profile_photo(client)
-
-# change username with client
-async def change_user_name(client : Client):
-    username = await get_username()
-    try:
-        await client.invoke(functions.account.UpdateUsername(username=username))
-    except Exception as e:
-        logger.error(f"An error occurred change username: {e}")
-        await change_user_name(client)

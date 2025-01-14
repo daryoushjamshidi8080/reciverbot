@@ -6,6 +6,7 @@ reciverbot/.env
 
 # Database
 database.db
+data.json
 
 # Pyrogram Session
 reciverbot.session
@@ -17,6 +18,7 @@ reciverbot/plugins/__pycache__
 
 # error logs
 error_logs.log
+delete_proxy.txt
 
 # vs code
 .vscode

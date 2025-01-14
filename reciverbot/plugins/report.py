@@ -6,7 +6,9 @@ from reciverbot.filters import OwnerFilter, StepFilter, AdminFilter
 from reciverbot.sql_helpers import get_accounts, get_account_proxy
 from pyrogram.raw.functions.messages import Report
 from reciverbot.utils import progress_bar
+from reciverbot.checkproxy import check_proxy
 import asyncio
+import traceback
 
 
 #Object buttons 
@@ -41,6 +43,9 @@ async def start_report(client : Client, callback_query : CallbackQuery):
 async def report_link(client : Client, message : Message):
     from_user = message.from_user.id
     message_text = message.text
+
+    if "?single" in message_text:
+        message_text = message_text.replace("?single", "")
 
     if message.forward_from_chat:
         channel_username = message.forward_from_chat.username
@@ -149,6 +154,9 @@ async def report_delay(client : Client, message : Message):
 
     accounts = get_accounts()
     account_count = len(accounts)
+    test_message = await message.reply("🚀", reply_markup=buttons.start_button())
+    await asyncio.sleep(1)
+    await test_message.delete()
     report_msg = await message.reply(f"""🚀 Report started 🚀
 👥 Account count : {account_count} 
 💬 Messages count : {len(messages)}
@@ -158,12 +166,18 @@ async def report_delay(client : Client, message : Message):
     success_report_count = 0
     unsuccess_report_count = 0
     total = len(messages) * account_count
+    update_percent = total * 5 / 100
+    update_count = 1
 
     for msg  in messages:
         for account in accounts:
-            proxy_id = account[1]
-            proxy = get_account_proxy(proxy_id)
             session_string = account[0]
+            proxy_id = account[1]
+            proxy = get_account_proxy(int(proxy_id))
+            if not proxy:
+                await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
+                return
+            _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
 
             try:
                 if proxy:
@@ -186,8 +200,9 @@ async def report_delay(client : Client, message : Message):
                 logger.error(f"Error while reporting message: {e}")
 
             try:
-                progress = await progress_bar(success_report_count+unsuccess_report_count, total)
-                await report_msg.edit_text(f"""⏳ Reporting... ⏳
+                if success_report_count + unsuccess_report_count > update_count * update_percent:
+                    progress = await progress_bar(success_report_count+unsuccess_report_count, total)
+                    await report_msg.edit_text(f"""⏳ Reporting... ⏳
 👥 Account count : {account_count}
 💬 Messages count : {len(messages)}
 ⏳ Report delay : {text}
@@ -196,6 +211,7 @@ async def report_delay(client : Client, message : Message):
 ❌ Unsuccess report : {unsuccess_report_count}
 📊 Progress : {progress}
 """)
+                    update_count += 1
             except Exception as e:
                 logger.error(f"Error while sending report message: {e}")
             await asyncio.sleep(int(text))

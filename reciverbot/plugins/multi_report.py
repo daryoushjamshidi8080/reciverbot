@@ -8,14 +8,15 @@ import random
 from pyrogram.raw.functions.messages import Report
 import asyncio
 from pyrogram.types import ReplyKeyboardRemove
+from reciverbot.checkproxy import check_proxy
 
 
-async def multi_report_func(account, proxy, msgs, reason, message_id, channel_id, delay ):
+async def multi_report_func(session_string, proxy, msgs, reason, message_id, channel_id, delay ):
 
     if proxy:
-        c = Client("report", proxy=proxy, in_memory=True, session_string=account)
+        c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
     else:
-        c = Client("report", in_memory=True, session_string=account)
+        c = Client("report", in_memory=True, session_string=session_string)
     async with c:
         try:
             for msg in msgs:
@@ -224,8 +225,15 @@ async def report_delay(client : Client, message : Message):
     try:
         tasks= []
         for account in accounts:
-            proxy = get_account_proxy(account[1])
-            tasks.append(multi_report_func(account[0], proxy, messages, reason, message_id, channel_id, report_delay))
+            session_string = account[0]
+            proxy_id = account[1]
+            proxy = get_account_proxy(proxy_id)
+            if not proxy:
+                await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
+                return
+            _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
+
+            tasks.append(multi_report_func(session_string, proxy, messages, reason, message_id, channel_id, report_delay))
         await asyncio.gather(*tasks)
 
         await m.reply_text('🚀', reply_markup=buttons.start_button())
