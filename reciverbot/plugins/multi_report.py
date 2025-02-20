@@ -13,10 +13,10 @@ from reciverbot.checkproxy import check_proxy
 
 async def multi_report_func(session_string, proxy, msgs, reason, message_id, channel_id, delay ):
 
-    if proxy:
-        c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
-    else:
-        c = Client("report", in_memory=True, session_string=session_string)
+    # if proxy:
+    #     c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
+    # else:
+    c = Client("report", in_memory=True, session_string=session_string)
     async with c:
         try:
             for msg in msgs:
@@ -214,31 +214,28 @@ async def report_delay(client : Client, message : Message):
 
     accounts = accounts[:int(text)]
     account_count = len(accounts)
+    await message.reply("🚀", reply_markup=buttons.start_button())
 
     m = await message.reply(f"""🚀Multi Report started 🚀
 👥 Account count : {account_count}
 💬 Messages count : {len(messages)}
 ⏳ Report delay : {report_delay}
 ⚠️ Reason : {reason.decode("utf-8")} 
-""",
-                        reply_markup=ReplyKeyboardRemove())
+""")
     try:
         tasks= []
         for account in accounts:
             session_string = account[0]
-            proxy_id = account[1]
-            proxy = get_account_proxy(proxy_id)
-            print(proxy_id)
-            print("#####################################################")
-            print(proxy)
-            if not proxy:
-                await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
-                return
-            _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
+            # proxy_id = account[1]
+            # proxy = get_account_proxy(proxy_id)
+            # if not proxy:
+            #     await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
+            #     return
+            # _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
 
-            tasks.append(multi_report_func(session_string, proxy, messages, reason, message_id, channel_id, report_delay))
+            tasks.append(multi_report_func(session_string, 1, messages, reason, message_id, channel_id, report_delay))
         await asyncio.gather(*tasks)
 
-        await m.reply_text('🚀', reply_markup=buttons.start_button())
+        await m.reply_text('🚀 multi report completed', reply_markup=buttons.start_button())
     except Exception as e :
         logger.error(f"An error occurred multi_report: {e}")
