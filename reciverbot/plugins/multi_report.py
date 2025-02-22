@@ -16,7 +16,9 @@ async def multi_report_func(session_string, proxy, msgs, reason, message_id, cha
     # if proxy:
     #     c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
     # else:
+    success = 0
     c = Client("report", in_memory=True, session_string=session_string)
+
     async with c:
         try:
             for msg in msgs:
@@ -43,10 +45,13 @@ async def multi_report_func(session_string, proxy, msgs, reason, message_id, cha
                         z = random.randint(int(min), int(max))
                     else:
                         z = random.randint(1, int(delay))
+                    success += 1
                     await asyncio.sleep(z)
                     
                 except Exception as e :
                     logger.error(f"An error occurred multi_report_func: {e}")
+                    break
+            return success
         except Exception as e :
             logger.error(f"An error occurred multi_report_func: {e}")
 
@@ -234,8 +239,15 @@ async def report_delay(client : Client, message : Message):
             # _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
 
             tasks.append(multi_report_func(session_string, 1, messages, reason, message_id, channel_id, report_delay))
-        await asyncio.gather(*tasks)
+        result = await asyncio.gather(*tasks)
 
-        await m.reply_text('🚀 multi report completed', reply_markup=buttons.start_button())
+        await m.reply_text(f"""🚀Multi Report Completed 🚀
+👥 Account count : {account_count}
+💬 Messages count : {len(messages)}
+⏳ Report delay : {report_delay}
+✅ success report count : {sum(result)}
+❌ Failed report count : {(len(messages) * account_count) - sum(result)}
+⚠️ Reason : {reason.decode("utf-8")} 
+""", reply_markup=buttons.start_button())
     except Exception as e :
         logger.error(f"An error occurred multi_report: {e}")
