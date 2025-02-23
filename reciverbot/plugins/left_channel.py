@@ -80,16 +80,16 @@ async def left_channel_func(client : Client, message : Message, channels : list,
         for channel in channels:
     
             try:
-                # _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=10)
-                # if _ == 0 and proxy == "PROXY NOT FOUND":
-                #     await message.reply(f"Proxy: {proxy}")
-                #     return
-                # if _ == 0 and proxy == "AUTH KEY DUPLICATED":
-                #     raise "AUTH KEY DUPLICATED ERROR"
-                # if proxy:
-                #     client = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
-                # else:
-                client = Client("report", in_memory=True, session_string=session_string)
+                _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=10)
+                if _ == 0 and proxy == "PROXY NOT FOUND":
+                    await message.reply(f"Proxy: {proxy}")
+                    return
+                if _ == 0 and proxy == "AUTH KEY DUPLICATED":
+                    raise "AUTH KEY DUPLICATED ERROR"
+                if proxy:
+                    client = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
+                else:
+                    client = Client("report", in_memory=True, session_string=session_string)
                 async with client:
                     await client.leave_chat(channel)
                     

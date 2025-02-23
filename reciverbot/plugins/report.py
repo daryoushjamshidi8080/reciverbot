@@ -171,18 +171,18 @@ async def report_delay(client : Client, message : Message):
     for msg  in messages:
         for account in accounts:
             session_string = account[0]
-            # proxy_id = account[1]
-            # proxy = get_account_proxy(int(proxy_id))
-            # if not proxy:
-            #     await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
-            #     return
-            # _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
+            proxy_id = account[1]
+            proxy = get_account_proxy(int(proxy_id))
+            if not proxy:
+                await client.send_message(from_user, "befor start report check your accounts status", reply_markup=buttons.start_button())
+                return
+            _, proxy = await check_proxy(proxy_id, session_string, time_to_wait=5)
 
             try:
-                # if proxy:
-                #     c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
-                # else:
-                c = Client("report", in_memory=True, session_string=session_string)
+                if proxy:
+                    c = Client("report", proxy=proxy, in_memory=True, session_string=session_string)
+                else:
+                    c = Client("report", in_memory=True, session_string=session_string)
 
                 async with c:
                         r = await c.invoke(

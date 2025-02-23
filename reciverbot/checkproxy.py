@@ -39,7 +39,7 @@ async def check_proxy(proxy_id, session_string, time_to_wait=12):
         delete_proxy("0", proxy_id=proxy_id)
         # save deleted proxies list
         with open("delete_proxy.txt", "a", encoding="utf-8") as f:
-            f.write(f"{proxy_id}\n")
+            f.write(f"{result_p}\n")
 
         result = proxy_count()
         if result == 0:

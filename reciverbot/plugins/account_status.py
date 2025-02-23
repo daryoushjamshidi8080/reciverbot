@@ -10,13 +10,14 @@ import os
 import asyncio
 
 async def check_accounts(session_string, proxy):
-    # proxy_status, _ = await check_proxy(proxy_id=proxy, session_string=session_string)
+    proxy_status, _ = await check_proxy(proxy_id=proxy, session_string=session_string)
     
-    # if proxy_status == 0:
-    #     proxy = _
-    #     c = Client("__", session_string=session_string, in_memory=True, proxy=proxy)
-    # else:
-    c = Client("__", session_string=session_string, in_memory=True)
+    if proxy_status == 1:
+        proxy = _
+        print(proxy)
+        c = Client("__", session_string=session_string, in_memory=True, proxy=proxy)
+    else:
+        c = Client("__", session_string=session_string, in_memory=True)
 
     try:
         async with c:

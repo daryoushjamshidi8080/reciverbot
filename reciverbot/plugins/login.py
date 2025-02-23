@@ -152,38 +152,39 @@ async def login_session(app: Client, message: Message):
     from_user = message.from_user.id
     text = message.text
 
-    # proxy_count_varible = proxy_count()
-    # if proxy_count_varible == "error":
-    #     await app.send_message(from_user, "An error occurred check error log file")
-    #     logger.error(f"An error occurred: proxy_count_varible")
-    #     return
+    proxy_count_varible = proxy_count()
+    if proxy_count_varible == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy_count_varible")
+        return
 
-    # if proxy_count_varible == 0:
-    #     await app.send_message(from_user, "No proxies available", buttons.start_button())
-    #     return
+    if proxy_count_varible == 0:
+        await app.send_message(from_user, "No proxies available", buttons.start_button())
+        return
     
-    # proxy = get_proxy()
+    proxy = get_proxy()
 
-    # if proxy == "error":
-    #     await app.send_message(from_user, "An error occurred check error log file")
-    #     logger.error(f"An error occurred: proxy")
-    #     return
+    if proxy == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy")
+        return
     
-    # proxy_id = proxy[0]
-    # proxy = proxy[1]
+    proxy_id = proxy[0]
+    proxy = proxy[1]
     
     try:
         client = Client(
             "session",
             session_string=message.text,
-            in_memory=True
+            in_memory=True,
+            proxy=proxy
         )
         async with client:
             info = await client.get_me()
             phone_number = info.phone_number
         country_code = phonenumbers.parse(f"+{phone_number}").country_code
 
-        insert_account(country_code, phone_number, message.text, 1)
+        insert_account(country_code, phone_number, message.text, proxy_id)
 
         await message.reply("Login success", reply_markup=buttons.end_task())
             
@@ -211,25 +212,25 @@ async def login_phone(app: Client, message: Message):
         api_id, api_hash = random.choice(api_id_hash).split(":")
 
 
-    # proxy_count_varible = proxy_count()
-    # if proxy_count_varible == "error":
-    #     await app.send_message(from_user, "An error occurred check error log file")
-    #     logger.error(f"An error occurred: proxy_count_varible")
-    #     return
+    proxy_count_varible = proxy_count()
+    if proxy_count_varible == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy_count_varible")
+        return
 
-    # if proxy_count_varible == 0:
-    #     await app.send_message(from_user, "No proxies available", buttons.start_button())
-    #     return
+    if proxy_count_varible == 0:
+        await app.send_message(from_user, "No proxies available", buttons.start_button())
+        return
     
-    # proxy = get_proxy()
+    proxy = get_proxy()
 
-    # if proxy == "error":
-    #     await app.send_message(from_user, "An error occurred check error log file")
-    #     logger.error(f"An error occurred: proxy")
-    #     return
+    if proxy == "error":
+        await app.send_message(from_user, "An error occurred check error log file")
+        logger.error(f"An error occurred: proxy")
+        return
     
-    # proxy_id = proxy[0]
-    # proxy = proxy[1]
+    proxy_id = proxy[0]
+    proxy = proxy[1]
 
     if "device.txt" not in os.listdir():
         device_model = random.choice(android_phones)
@@ -247,6 +248,7 @@ async def login_phone(app: Client, message: Message):
             api_id=api_id,
             api_hash=api_hash,
             in_memory=True,
+            proxy=proxy,
             device_model=device_model,
             app_version=app_version,
             system_version=system_version
@@ -256,14 +258,14 @@ async def login_phone(app: Client, message: Message):
         sent_code_info = await client.send_code(phone_number)
         await app.send_message(from_user, "Send login code", reply_markup=buttons.end_task())
 
-        STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number, 1)
+        STEP[from_user] = ("login_code", sent_code_info.phone_code_hash, client, phone_number, proxy_id)
 
     except asyncio.TimeoutError:
-        # del_proxy = delete_proxy('0', proxy_id=proxy_id)
-        # if del_proxy == "error":
-        #     await app.send_message(from_user, "An error occurred check error log file")
-        #     logger.error(f"An error occurred: del_proxy")
-        #     return
+        del_proxy = delete_proxy('0', proxy_id=proxy_id)
+        if del_proxy == "error":
+            await app.send_message(from_user, "An error occurred check error log file")
+            logger.error(f"An error occurred: del_proxy")
+            return
         await login_phone(app, message)
     
     except ApiIdInvalid:
@@ -313,7 +315,7 @@ async def login_code(app: Client, message: Message):
         await asyncio.gather(task)
 
         country_code = phonenumbers.parse(phone_number if phone_number.startswith("+") else f"+{phone_number}").country_code
-        insert_account(country_code, phone_number, session_string, 1)
+        insert_account(country_code, phone_number, session_string, proxy_id)
         await message.reply("Account added successfully")
         await client.disconnect()
         
