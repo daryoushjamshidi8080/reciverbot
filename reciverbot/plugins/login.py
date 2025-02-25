@@ -306,7 +306,7 @@ async def login_code(app: Client, message: Message):
     proxy_id = STEP[from_user][4]
     code = message.text
 
-    STEP[from_user] = "Home"
+    STEP[from_user] = "login_phone"
 
     try:
         await client.sign_in(str(phone_number), phone_code_hash, code)
@@ -325,10 +325,12 @@ async def login_code(app: Client, message: Message):
 
     except PhoneCodeInvalid:
             await app.send_message(from_user, "Invalid code send correct code", reply_markup=buttons.end_task())
+            STEP[from_user] = ("login_code", phone_code_hash, client, phone_number, proxy_id)
 
     except Exception as e:
         await app.send_message(from_user, "An error occurred check error log file")
         logger.error(f"An error occurred: {e}")
+        STEP[from_user] = ("login_code", phone_code_hash, client, phone_number, proxy_id)
     finally:
         return
 
@@ -342,7 +344,7 @@ async def login_password(app: Client, message: Message):
     password = message.text
     proxy_id = STEP[from_user][3]
 
-    STEP[from_user] = "Home"
+    STEP[from_user] = "login_phone"
 
     try:
         await client.check_password(password)
@@ -358,10 +360,12 @@ async def login_password(app: Client, message: Message):
 
     except PasswordHashInvalid:
         await app.send_message(from_user, "Password is incorrect send correct password", reply_markup=buttons.end_task())
+        STEP[from_user] = ("login_password", client, phone_number, proxy_id)
     
     except Exception as e:
         await app.send_message(from_user, "An error occurred (login password) check error log file")
         logger.error(f"An error occurred: {e} login password")
+        STEP[from_user] = ("login_password", client, phone_number, proxy_id)
     
     finally:
         return

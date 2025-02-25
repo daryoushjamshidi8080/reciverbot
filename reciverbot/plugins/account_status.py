@@ -14,7 +14,6 @@ async def check_accounts(session_string, proxy):
     
     if proxy_status == 1:
         proxy = _
-        print(proxy)
         c = Client("__", session_string=session_string, in_memory=True, proxy=proxy)
     else:
         c = Client("__", session_string=session_string, in_memory=True)
